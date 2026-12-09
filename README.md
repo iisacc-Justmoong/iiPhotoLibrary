@@ -109,9 +109,16 @@ Refer to [platform integration](docs/Platforms.md), [extraction and verification
 
 SPDX-License-Identifier: Apache-2.0
 
-The original code and documentation in this repository are licensed under the
-[Apache License 2.0](LICENSE). Third-party code, libraries, fonts, tools, and model
-weights retain their respective licenses.
+The iiPhotoLibrary module in this repository is licensed under the
+[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).
+The copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this
+distribution is in [NOTICE](NOTICE). The Korean statement of the same policy
+is [docs/License.md](docs/License.md).
+
+Each product is governed by its own license documentation.
+
+Third-party and vendored code, libraries, fonts, tools, and model weights
+keep their original licenses.
 
 ## Source header layout
 
@@ -135,3 +142,10 @@ and verify a staged installed consumer after changing source/header paths.
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+---
+수정: Codex (GPT) · 2026-12-10 01:11 KST · 라이선스 충돌 및 앨범 공통 기반 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T01:11:00+09:00 | 제품 라이선스 서술, 앨범 의존성과 문서 쌍 정합성 정리.

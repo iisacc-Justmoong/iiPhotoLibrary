@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "3c1c44fac74a9f1598dd059f92d68ca009b716075b5029fd3e51a9c418e35345",
-    "bytes": 13508,
-    "line_count": 137,
+    "sha256": "8b27c14c1ad7d4afc5dd213d6f7768f4cf44a008db25cf94221a628a35bde2e7",
+    "bytes": 14040,
+    "line_count": 151,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -63,39 +63,46 @@
       "id": "b000006",
       "kind": "blank",
       "start_line": 8,
-      "end_line": 9,
-      "raw": "\n\n"
+      "end_line": 8,
+      "raw": "\n"
     },
     {
       "id": "b000007",
+      "kind": "blank",
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "\n"
+    },
+    {
+      "id": "b000008",
       "kind": "paragraph",
       "start_line": 10,
       "end_line": 10,
       "raw": "C++23 is an SDK extracted as an independent package from the implementation of Photos and device photo album synchronization in Society. In the initial extraction, the source and build connection of Society were maintained. Subsequently, Society was switched to consume this package, and the existing internal implementation within the app is preserved for reference. The SDK does not reference Society app source or binaries and provides the `iiPhotoLibrary` namespace and `iiPhotoLibrary::iiPhotoLibrary` CMake target.\n"
     },
     {
-      "id": "b000008",
+      "id": "b000009",
       "kind": "blank",
       "start_line": 11,
       "end_line": 11,
       "raw": "\n"
     },
     {
-      "id": "b000009",
+      "id": "b000010",
       "kind": "html",
       "start_line": 12,
       "end_line": 12,
       "raw": "<a id=\"범위와-의존성\"></a>\n"
     },
     {
-      "id": "b000010",
+      "id": "b000011",
       "kind": "blank",
       "start_line": 13,
       "end_line": 13,
       "raw": "\n"
     },
     {
-      "id": "b000011",
+      "id": "b000012",
       "kind": "heading",
       "start_line": 14,
       "end_line": 14,
@@ -104,14 +111,14 @@
       "title": "Scope and dependencies"
     },
     {
-      "id": "b000012",
+      "id": "b000013",
       "kind": "blank",
       "start_line": 15,
       "end_line": 15,
       "raw": "\n"
     },
     {
-      "id": "b000013",
+      "id": "b000014",
       "kind": "list",
       "start_line": 16,
       "end_line": 28,
@@ -170,42 +177,42 @@
       ]
     },
     {
-      "id": "b000014",
+      "id": "b000015",
       "kind": "blank",
       "start_line": 29,
       "end_line": 29,
       "raw": "\n"
     },
     {
-      "id": "b000015",
+      "id": "b000016",
       "kind": "paragraph",
       "start_line": 30,
       "end_line": 30,
       "raw": "This 0.1 extraction preserves the existing Qt implementation. **The transition to a standard C++ SDK without Qt is not complete.** Qt 6.8.3 Core/Gui/Concurrent and iiSocietyContainer 0.14 Gui are required, and Qt types remain in the public API. Existing Qt dependencies are present in storage and synchronization code as well as GUI image processing and QML models. This is a compatibility package separated without rewriting its features; these dependencies must not be mistaken for a pure C++ core. Using QML requires LVRS and Qt Quick/QuickControls2/Dialogs. `iiSocietyHelper` 0.10.0 and `iiWebServer` are required only for integration tests and are not direct dependencies of the library.\n"
     },
     {
-      "id": "b000016",
+      "id": "b000017",
       "kind": "blank",
       "start_line": 31,
       "end_line": 31,
       "raw": "\n"
     },
     {
-      "id": "b000017",
+      "id": "b000018",
       "kind": "html",
       "start_line": 32,
       "end_line": 32,
       "raw": "<a id=\"빌드테스트설치\"></a>\n"
     },
     {
-      "id": "b000018",
+      "id": "b000019",
       "kind": "blank",
       "start_line": 33,
       "end_line": 33,
       "raw": "\n"
     },
     {
-      "id": "b000019",
+      "id": "b000020",
       "kind": "heading",
       "start_line": 34,
       "end_line": 34,
@@ -214,42 +221,42 @@
       "title": "Build·Test·Install"
     },
     {
-      "id": "b000020",
+      "id": "b000021",
       "kind": "blank",
       "start_line": 35,
       "end_line": 35,
       "raw": "\n"
     },
     {
-      "id": "b000021",
+      "id": "b000022",
       "kind": "paragraph",
       "start_line": 36,
       "end_line": 36,
       "raw": "The new `iiPhotoLibrary::Albums` target is a standard C++23 core without Qt. The existing native photo/storage/controller layer retains its Qt dependencies. Use `find_package(iiPhotoLibrary CONFIG REQUIRED COMPONENTS Albums)` and include `Album.h` or `GooglePhotosAlbumSource.h` for the core alone. `-DIIPHOTOLIBRARY_ALBUMS_ONLY=ON` builds only that core. See [album objects and external service contracts](docs/Albums.md) for iCloud System Photo Library coverage, Google API limits, host integration and validation.\n"
     },
     {
-      "id": "b000022",
+      "id": "b000023",
       "kind": "blank",
       "start_line": 37,
       "end_line": 37,
       "raw": "\n"
     },
     {
-      "id": "b000023",
+      "id": "b000024",
       "kind": "paragraph",
       "start_line": 38,
       "end_line": 38,
       "raw": "All artifacts are placed under `build/`. The path of the existing SDK installation is added to `CMAKE_PREFIX_PATH`. If the LVRS installation location differs from the default, pass `-DLVRS_DIR=<installation>/lib/cmake/LVRS`.\n"
     },
     {
-      "id": "b000024",
+      "id": "b000025",
       "kind": "blank",
       "start_line": 39,
       "end_line": 39,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000026",
       "kind": "fenced_code",
       "start_line": 40,
       "end_line": 47,
@@ -259,28 +266,28 @@
       "closed": true
     },
     {
-      "id": "b000026",
+      "id": "b000027",
       "kind": "blank",
       "start_line": 48,
       "end_line": 48,
       "raw": "\n"
     },
     {
-      "id": "b000027",
+      "id": "b000028",
       "kind": "paragraph",
       "start_line": 49,
       "end_line": 49,
       "raw": "Product consumption builds can omit test `-DBUILD_TESTING=OFF` LVRS and iiSocietyHelper test dependency discovery. SDK is the target for CMake automatic search of the integrated installer and does not require separate central list registration.\n"
     },
     {
-      "id": "b000028",
+      "id": "b000029",
       "kind": "blank",
       "start_line": 50,
       "end_line": 50,
       "raw": "\n"
     },
     {
-      "id": "b000029",
+      "id": "b000030",
       "kind": "fenced_code",
       "start_line": 51,
       "end_line": 59,
@@ -290,14 +297,14 @@
       "closed": true
     },
     {
-      "id": "b000030",
+      "id": "b000031",
       "kind": "blank",
       "start_line": 60,
       "end_line": 60,
       "raw": "\n"
     },
     {
-      "id": "b000031",
+      "id": "b000032",
       "kind": "fenced_code",
       "start_line": 61,
       "end_line": 69,
@@ -307,28 +314,28 @@
       "closed": true
     },
     {
-      "id": "b000032",
+      "id": "b000033",
       "kind": "blank",
       "start_line": 70,
       "end_line": 70,
       "raw": "\n"
     },
     {
-      "id": "b000033",
+      "id": "b000034",
       "kind": "paragraph",
       "start_line": 71,
       "end_line": 71,
       "raw": "Legacy QML compatibility example:\n"
     },
     {
-      "id": "b000034",
+      "id": "b000035",
       "kind": "blank",
       "start_line": 72,
       "end_line": 72,
       "raw": "\n"
     },
     {
-      "id": "b000035",
+      "id": "b000036",
       "kind": "fenced_code",
       "start_line": 73,
       "end_line": 76,
@@ -338,28 +345,28 @@
       "closed": true
     },
     {
-      "id": "b000036",
+      "id": "b000037",
       "kind": "blank",
       "start_line": 77,
       "end_line": 77,
       "raw": "\n"
     },
     {
-      "id": "b000037",
+      "id": "b000038",
       "kind": "paragraph",
       "start_line": 78,
       "end_line": 78,
       "raw": "The caller provides the prepared iiSocietyContainer container and the authenticated transfer path. File synchronization of metadata and preview is handled by a separate layer such as iiSocietyHelper Sync. It delivers app foreground/background changes and job ownership release, and waits for termination after `waitForDone()` deactivation. `IIPHOTOLIBRARY_DISABLE_PHOTOS=1` disables this SDK's controller.\n"
     },
     {
-      "id": "b000038",
+      "id": "b000039",
       "kind": "blank",
       "start_line": 79,
       "end_line": 79,
       "raw": "\n"
     },
     {
-      "id": "b000039",
+      "id": "b000040",
       "kind": "heading",
       "start_line": 80,
       "end_line": 80,
@@ -368,70 +375,70 @@
       "title": "Photo storage directory lifetime"
     },
     {
-      "id": "b000040",
+      "id": "b000041",
       "kind": "blank",
       "start_line": 81,
       "end_line": 81,
       "raw": "\n"
     },
     {
-      "id": "b000041",
+      "id": "b000042",
       "kind": "paragraph",
       "start_line": 82,
       "end_line": 82,
       "raw": "Opening an empty `PhotoStore`, publishing its startup catalog, and reading its gallery, aliases or resource paths do not create `.society-photos/<container-id>/` or `Photos/.previews/`. The store validates these locations even when they are absent. Existing photo records and native references retain their format and identity.\n"
     },
     {
-      "id": "b000042",
+      "id": "b000043",
       "kind": "blank",
       "start_line": 83,
       "end_line": 83,
       "raw": "\n"
     },
     {
-      "id": "b000043",
+      "id": "b000044",
       "kind": "paragraph",
       "start_line": 84,
       "end_line": 84,
       "raw": "An initial refresh with no stored photo state or Photos payload succeeds without writing an operation lock, index or startup catalog, even when the OS library contains photos. Ordinary refresh does not scan that library. This also applies to empty directories prepared by an older session. Existing records, references, tombstones and unknown files retain the normal refresh path. An explicitly requested nonempty native scan is reused by the writer instead of scanning twice; if another process committed photo history meanwhile, the store scans again under its operation lock.\n"
     },
     {
-      "id": "b000044",
+      "id": "b000045",
       "kind": "blank",
       "start_line": 85,
       "end_line": 85,
       "raw": "\n"
     },
     {
-      "id": "b000045",
+      "id": "b000046",
       "kind": "paragraph",
       "start_line": 86,
       "end_line": 86,
       "raw": "Each write prepares only its required parent: gallery and reference JSON files create their respective directories, preview writes create `Photos/.previews/`, and native exports or incoming chunks create `incoming/`. Committing or explicitly preparing an original creates `originals/`; gallery discovery alone leaves that cache absent. Viewing and sharing exports create `viewing/` on demand. Storage capacity checks use the existing container root so that the first transfer can begin before the private directory exists. Empty staging/cache directories removed between completed operations are recreated by the next writer, with path confinement checks retained.\n"
     },
     {
-      "id": "b000046",
+      "id": "b000047",
       "kind": "blank",
       "start_line": 87,
       "end_line": 87,
       "raw": "\n"
     },
     {
-      "id": "b000047",
+      "id": "b000048",
       "kind": "paragraph",
       "start_line": 88,
       "end_line": 88,
       "raw": "The `iiPhotoLibrary.Photos` regression suite covers repeated empty opens/reads/refreshes, container connection without OS scans or permission prompts, explicit library reads, older empty scaffolding, preservation of unknown and user-supplied files, discovery before original staging, recreation of unused write parents, and the first received transfer without an initial refresh. `iiPhotoLibrary` is a static library: consumers such as the Society GUI and daemon must be relinked to use this behavior. A process already running the previous implementation can still depend on directories prepared when its session opened. Do not remove those session directories while preserving that process; installing a new bundle does not replace the code in its existing session.\n"
     },
     {
-      "id": "b000048",
+      "id": "b000049",
       "kind": "blank",
       "start_line": 89,
       "end_line": 89,
       "raw": "\n"
     },
     {
-      "id": "b000049",
+      "id": "b000050",
       "kind": "heading",
       "start_line": 90,
       "end_line": 90,
@@ -440,70 +447,70 @@
       "title": "Container-owned photo operations"
     },
     {
-      "id": "b000050",
+      "id": "b000051",
       "kind": "blank",
       "start_line": 91,
       "end_line": 91,
       "raw": "\n"
     },
     {
-      "id": "b000051",
+      "id": "b000052",
       "kind": "paragraph",
       "start_line": 92,
       "end_line": 92,
       "raw": "`PhotoStore::refresh()` manages only files, aliases, existing references and caches in the selected `.societycontainer`. It does not enumerate the OS library, request permission, register an OS asset or delete one. Images supplied in `Photos/` remain at their original container paths. Their portable aliases and verified resource caches are stored inside the same container. `consume()` validates complete cached resources without exporting them to Apple Photos, Android MediaStore or Windows Pictures. `trash()` records a container tombstone; both local and remote tombstones leave native assets unchanged.\n"
     },
     {
-      "id": "b000052",
+      "id": "b000053",
       "kind": "blank",
       "start_line": 93,
       "end_line": 93,
       "raw": "\n"
     },
     {
-      "id": "b000053",
+      "id": "b000054",
       "kind": "paragraph",
       "start_line": 94,
       "end_line": 94,
       "raw": "An application can explicitly call `PhotoStore::importLibrary()` to read the permitted OS library into container aliases, references and previews. `PhotoController::connectLibrary()` performs that one read after an explicit permission request when required. Configuring a container, entering the foreground and periodic refresh do not initiate native discovery. Later native assets require another explicit connection/import; viewing or transferring an existing reference can read that selected original into the container. The independent `PhotoLibrary::import()` and `PhotoLibrary::trash()` APIs remain available for other consumers that intentionally mutate an OS library.\n"
     },
     {
-      "id": "b000054",
+      "id": "b000055",
       "kind": "blank",
       "start_line": 95,
       "end_line": 95,
       "raw": "\n"
     },
     {
-      "id": "b000055",
+      "id": "b000056",
       "kind": "paragraph",
       "start_line": 96,
       "end_line": 96,
       "raw": "Container-owned duplicates and received resource revisions keep their verified originals when transient native exports are released or pruned. Shared hashes are retained while any live alias lacks a matching available native reference. A regular refresh can repair a damaged stored gallery preview from its existing canonical container preview without a native scan or export.\n"
     },
     {
-      "id": "b000056",
+      "id": "b000057",
       "kind": "blank",
       "start_line": 97,
       "end_line": 97,
       "raw": "\n"
     },
     {
-      "id": "b000057",
+      "id": "b000058",
       "kind": "html",
       "start_line": 98,
       "end_line": 98,
       "raw": "<a id=\"호환성검증\"></a>\n"
     },
     {
-      "id": "b000058",
+      "id": "b000059",
       "kind": "blank",
       "start_line": 99,
       "end_line": 99,
       "raw": "\n"
     },
     {
-      "id": "b000059",
+      "id": "b000060",
       "kind": "heading",
       "start_line": 100,
       "end_line": 100,
@@ -512,42 +519,42 @@
       "title": "Compatibility·Validation"
     },
     {
-      "id": "b000060",
+      "id": "b000061",
       "kind": "blank",
       "start_line": 101,
       "end_line": 101,
       "raw": "\n"
     },
     {
-      "id": "b000061",
+      "id": "b000062",
       "kind": "paragraph",
       "start_line": 102,
       "end_line": 102,
       "raw": "`.societyphoto`, `.society-photos`, `society.photos` and `Society-<id>-<index>-<name>` remain compatible with existing data and transfers. The low-level native import adapter retains its Pictures/Society destination for explicit OS-library consumers; PhotoStore does not invoke it. C++ namespace and Android class are independent to avoid conflicts with the app. Do not enable the old implementation and SDK controller simultaneously in the same container.\n"
     },
     {
-      "id": "b000062",
+      "id": "b000063",
       "kind": "blank",
       "start_line": 103,
       "end_line": 103,
       "raw": "\n"
     },
     {
-      "id": "b000063",
+      "id": "b000064",
       "kind": "paragraph",
       "start_line": 104,
       "end_line": 106,
       "raw": "The original SHA-256 and extraction criteria Git revision are at [source-manifest.json](docs/source-manifest.json). Existing Society uncommitted changes are not changed regardless of inclusion or exclusion.\n[original operation contract](docs/SocietyReference.md)is the reference document at the time of extraction, and the existing product's platform verification written in that document does not mean the new verification of this SDK.\nRefer to [platform integration](docs/Platforms.md), [extraction and verification results](docs/Extraction.md).\n"
     },
     {
-      "id": "b000064",
+      "id": "b000065",
       "kind": "blank",
       "start_line": 107,
       "end_line": 107,
       "raw": "\n"
     },
     {
-      "id": "b000065",
+      "id": "b000066",
       "kind": "heading",
       "start_line": 108,
       "end_line": 108,
@@ -556,99 +563,90 @@
       "title": "License"
     },
     {
-      "id": "b000066",
+      "id": "b000067",
       "kind": "blank",
       "start_line": 109,
       "end_line": 109,
       "raw": "\n"
     },
     {
-      "id": "b000067",
+      "id": "b000068",
       "kind": "paragraph",
       "start_line": 110,
       "end_line": 110,
       "raw": "SPDX-License-Identifier: Apache-2.0\n"
     },
     {
-      "id": "b000068",
+      "id": "b000069",
       "kind": "blank",
       "start_line": 111,
       "end_line": 111,
       "raw": "\n"
     },
     {
-      "id": "b000069",
+      "id": "b000070",
       "kind": "paragraph",
       "start_line": 112,
-      "end_line": 114,
-      "raw": "The original code and documentation in this repository are licensed under the\n[Apache License 2.0](LICENSE). Third-party code, libraries, fonts, tools, and model\nweights retain their respective licenses.\n"
-    },
-    {
-      "id": "b000070",
-      "kind": "blank",
-      "start_line": 115,
-      "end_line": 115,
-      "raw": "\n"
+      "end_line": 116,
+      "raw": "The iiPhotoLibrary module in this repository is licensed under the\n[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).\nThe copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this\ndistribution is in [NOTICE](NOTICE). The Korean statement of the same policy\nis [docs/License.md](docs/License.md).\n"
     },
     {
       "id": "b000071",
-      "kind": "heading",
-      "start_line": 116,
-      "end_line": 116,
-      "raw": "## Source header layout\n",
-      "level": 2,
-      "title": "Source header layout"
-    },
-    {
-      "id": "b000072",
       "kind": "blank",
       "start_line": 117,
       "end_line": 117,
       "raw": "\n"
     },
     {
-      "id": "b000073",
       "kind": "paragraph",
       "start_line": 118,
-      "end_line": 124,
-      "raw": "Public headers and implementations live together under `src/Albums/`,\n`src/Library/`, and `src/Platform/` according to responsibility. Existing\n`<iiPhotoLibrary/...>` public include names remain unchanged.\nThere is no separate authored `include/` tree. Existing public `#include` names\nand exported CMake targets are unchanged; installation still places only public\nheaders in the package include directory. Generated export headers belong to\n`build/`, not to the authored source tree.\n"
+      "end_line": 118,
+      "raw": "Each product is governed by its own license documentation.\n",
+      "id": "b000072"
+    },
+    {
+      "id": "b000073",
+      "kind": "blank",
+      "start_line": 119,
+      "end_line": 119,
+      "raw": "\n"
     },
     {
       "id": "b000074",
-      "kind": "blank",
-      "start_line": 125,
-      "end_line": 125,
-      "raw": "\n"
+      "kind": "paragraph",
+      "start_line": 120,
+      "end_line": 121,
+      "raw": "Third-party and vendored code, libraries, fonts, tools, and model weights\nkeep their original licenses.\n"
     },
     {
       "id": "b000075",
-      "kind": "paragraph",
-      "start_line": 126,
-      "end_line": 128,
-      "raw": "Validate this layout from the SDK workspace with\n`python3 -B tests/test_source_header_layout.py`. Reconfigure, build, run CTest,\nand verify a staged installed consumer after changing source/header paths.\n"
-    },
-    {
-      "id": "b000076",
       "kind": "blank",
-      "start_line": 129,
-      "end_line": 129,
+      "start_line": 122,
+      "end_line": 122,
       "raw": "\n"
     },
     {
+      "id": "b000076",
+      "kind": "heading",
+      "start_line": 123,
+      "end_line": 123,
+      "raw": "## Source header layout\n",
+      "level": 2,
+      "title": "Source header layout"
+    },
+    {
       "id": "b000077",
-      "kind": "html",
-      "start_line": 130,
-      "end_line": 130,
-      "raw": "<!-- workspace-docs:readme:start -->\n"
+      "kind": "blank",
+      "start_line": 124,
+      "end_line": 124,
+      "raw": "\n"
     },
     {
       "id": "b000078",
-      "kind": "heading",
-      "start_line": 131,
+      "kind": "paragraph",
+      "start_line": 125,
       "end_line": 131,
-      "raw": "## Documentation entry points\n",
-      "level": 2,
-      "title": "Documentation entry points"
+      "raw": "Public headers and implementations live together under `src/Albums/`,\n`src/Library/`, and `src/Platform/` according to responsibility. Existing\n`<iiPhotoLibrary/...>` public include names remain unchanged.\nThere is no separate authored `include/` tree. Existing public `#include` names\nand exported CMake targets are unchanged; installation still places only public\nheaders in the package include directory. Generated export headers belong to\n`build/`, not to the authored source tree.\n"
     },
     {
       "id": "b000079",
@@ -659,9 +657,46 @@
     },
     {
       "id": "b000080",
-      "kind": "list",
+      "kind": "paragraph",
       "start_line": 133,
+      "end_line": 135,
+      "raw": "Validate this layout from the SDK workspace with\n`python3 -B tests/test_source_header_layout.py`. Reconfigure, build, run CTest,\nand verify a staged installed consumer after changing source/header paths.\n"
+    },
+    {
+      "id": "b000081",
+      "kind": "blank",
+      "start_line": 136,
       "end_line": 136,
+      "raw": "\n"
+    },
+    {
+      "id": "b000082",
+      "kind": "html",
+      "start_line": 137,
+      "end_line": 137,
+      "raw": "<!-- workspace-docs:readme:start -->\n"
+    },
+    {
+      "id": "b000083",
+      "kind": "heading",
+      "start_line": 138,
+      "end_line": 138,
+      "raw": "## Documentation entry points\n",
+      "level": 2,
+      "title": "Documentation entry points"
+    },
+    {
+      "id": "b000084",
+      "kind": "blank",
+      "start_line": 139,
+      "end_line": 139,
+      "raw": "\n"
+    },
+    {
+      "id": "b000085",
+      "kind": "list",
+      "start_line": 140,
+      "end_line": 143,
       "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
       "items": [
         {
@@ -687,11 +722,69 @@
       ]
     },
     {
-      "id": "b000081",
+      "id": "b000086",
       "kind": "html",
-      "start_line": 137,
-      "end_line": 137,
+      "start_line": 144,
+      "end_line": 144,
       "raw": "<!-- workspace-docs:readme:end -->\n"
+    },
+    {
+      "id": "b000087",
+      "kind": "blank",
+      "start_line": 145,
+      "end_line": 145,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 146,
+      "end_line": 146,
+      "raw": "---\n",
+      "id": "b000088"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 147,
+      "end_line": 147,
+      "raw": "수정: Codex (GPT) · 2026-12-10 01:11 KST · 라이선스 충돌 및 앨범 공통 기반 정리\n",
+      "id": "b000089"
+    },
+    {
+      "id": "b000090",
+      "kind": "blank",
+      "start_line": 148,
+      "end_line": 148,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 149,
+      "end_line": 149,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000091"
+    },
+    {
+      "id": "b000092",
+      "kind": "blank",
+      "start_line": 150,
+      "end_line": 150,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 151,
+      "end_line": 151,
+      "raw": "- 변경: Codex | 2026-12-10T01:11:00+09:00 | 제품 라이선스 서술, 앨범 의존성과 문서 쌍 정합성 정리.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T01:11:00+09:00 | 제품 라이선스 서술, 앨범 의존성과 문서 쌍 정합성 정리.",
+          "checked": null
+        }
+      ],
+      "id": "b000093"
     }
   ],
   "outline": [
@@ -704,7 +797,7 @@
       "start_line": 1
     },
     {
-      "block_id": "b000011",
+      "block_id": "b000012",
       "parent_id": "b000001",
       "level": 2,
       "title": "Scope and dependencies",
@@ -712,7 +805,7 @@
       "start_line": 14
     },
     {
-      "block_id": "b000019",
+      "block_id": "b000020",
       "parent_id": "b000001",
       "level": 2,
       "title": "Build·Test·Install",
@@ -720,7 +813,7 @@
       "start_line": 34
     },
     {
-      "block_id": "b000039",
+      "block_id": "b000040",
       "parent_id": "b000001",
       "level": 2,
       "title": "Photo storage directory lifetime",
@@ -728,7 +821,7 @@
       "start_line": 80
     },
     {
-      "block_id": "b000049",
+      "block_id": "b000050",
       "parent_id": "b000001",
       "level": 2,
       "title": "Container-owned photo operations",
@@ -736,7 +829,7 @@
       "start_line": 90
     },
     {
-      "block_id": "b000059",
+      "block_id": "b000060",
       "parent_id": "b000001",
       "level": 2,
       "title": "Compatibility·Validation",
@@ -744,7 +837,7 @@
       "start_line": 100
     },
     {
-      "block_id": "b000065",
+      "block_id": "b000066",
       "parent_id": "b000001",
       "level": 2,
       "title": "License",
@@ -752,77 +845,120 @@
       "start_line": 108
     },
     {
-      "block_id": "b000071",
+      "block_id": "b000076",
       "parent_id": "b000001",
       "level": 2,
       "title": "Source header layout",
       "anchor": "source-header-layout",
-      "start_line": 116
+      "start_line": 123
     },
     {
-      "block_id": "b000078",
+      "block_id": "b000083",
       "parent_id": "b000001",
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points",
-      "start_line": 131
+      "start_line": 138
+    },
+    {
+      "block_id": "b000091",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 149
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000015",
+        "block_id": "b000014",
+        "line": 17,
+        "text": "- `AlbumManager::allLibrary()`: a stable, read-only album named **All Library** that returns the union of currently loaded, visible photos across those albums. Photos are deduplicated by provider/account/source-photo identity, with source references retained in metadata. Reads reflect album updates and disconnections without performing I/O.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000014",
+        "line": 18,
+        "text": "- `AlbumManager::smartAlbum()` / `smartAlbums()`: eight live **Screenshots**, **Imported Photos**, **Duplicates**, **Hidden**, **Images**, **Videos**, **Favorite** and **Deleted** views. Media views use the existing photo/video type; favorites use the existing `AlbumPhoto::favorite` field. Typed traits and `setScreenshot()`, `setImported()`, `setHidden()`, `setContentHash()`, `setFavorite()` and `setDeleted()` drive classification; `setPhotoTraits()` updates several fields atomically. Exact duplicates use supplied SHA-256 digests and are available through `duplicateGroups()`. Deleted items appear only in Deleted, and the remaining hidden items appear only in Hidden. `setDeleted(id, false)` restores the item's previous classifications. These changes affect SDK metadata; originals and native/remote trash are handled by their owning host. Apple scans forward PhotoKit screenshot/hidden/favorite metadata; hosts provide hashes and import classifications.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000014",
+        "line": 28,
+        "text": "- Apple PhotoKit, Android MediaStore, Windows Shell adapter and unsupported platform storage-only adapter.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000016",
         "line": 30,
         "text": "This 0.1 extraction preserves the existing Qt implementation. **The transition to a standard C++ SDK without Qt is not complete.** Qt 6.8.3 Core/Gui/Concurrent and iiSocietyContainer 0.14 Gui are required, and Qt types remain in the public API. Existing Qt dependencies are present in storage and synchronization code as well as GUI image processing and QML models. This is a compatibility package separated without rewriting its features; these dependencies must not be mistaken for a pure C++ core. Using QML requires LVRS and Qt Quick/QuickControls2/Dialogs. `iiSocietyHelper` 0.10.0 and `iiWebServer` are required only for integration tests and are not direct dependencies of the library.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000021",
+        "block_id": "b000022",
         "line": 36,
         "text": "The new `iiPhotoLibrary::Albums` target is a standard C++23 core without Qt. The existing native photo/storage/controller layer retains its Qt dependencies. Use `find_package(iiPhotoLibrary CONFIG REQUIRED COMPONENTS Albums)` and include `Album.h` or `GooglePhotosAlbumSource.h` for the core alone. `-DIIPHOTOLIBRARY_ALBUMS_ONLY=ON` builds only that core. See [album objects and external service contracts](docs/Albums.md) for iCloud System Photo Library coverage, Google API limits, host integration and validation.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000041",
+        "block_id": "b000042",
         "line": 82,
         "text": "Opening an empty `PhotoStore`, publishing its startup catalog, and reading its gallery, aliases or resource paths do not create `.society-photos/<container-id>/` or `Photos/.previews/`. The store validates these locations even when they are absent. Existing photo records and native references retain their format and identity.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000045",
+        "block_id": "b000046",
         "line": 86,
         "text": "Each write prepares only its required parent: gallery and reference JSON files create their respective directories, preview writes create `Photos/.previews/`, and native exports or incoming chunks create `incoming/`. Committing or explicitly preparing an original creates `originals/`; gallery discovery alone leaves that cache absent. Viewing and sharing exports create `viewing/` on demand. Storage capacity checks use the existing container root so that the first transfer can begin before the private directory exists. Empty staging/cache directories removed between completed operations are recreated by the next writer, with path confinement checks retained.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000047",
+        "block_id": "b000048",
         "line": 88,
         "text": "The `iiPhotoLibrary.Photos` regression suite covers repeated empty opens/reads/refreshes, container connection without OS scans or permission prompts, explicit library reads, older empty scaffolding, preservation of unknown and user-supplied files, discovery before original staging, recreation of unused write parents, and the first received transfer without an initial refresh. `iiPhotoLibrary` is a static library: consumers such as the Society GUI and daemon must be relinked to use this behavior. A process already running the previous implementation can still depend on directories prepared when its session opened. Do not remove those session directories while preserving that process; installing a new bundle does not replace the code in its existing session.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000053",
+        "block_id": "b000052",
+        "line": 92,
+        "text": "`PhotoStore::refresh()` manages only files, aliases, existing references and caches in the selected `.societycontainer`. It does not enumerate the OS library, request permission, register an OS asset or delete one. Images supplied in `Photos/` remain at their original container paths. Their portable aliases and verified resource caches are stored inside the same container. `consume()` validates complete cached resources without exporting them to Apple Photos, Android MediaStore or Windows Pictures. `trash()` records a container tombstone; both local and remote tombstones leave native assets unchanged.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000054",
         "line": 94,
         "text": "An application can explicitly call `PhotoStore::importLibrary()` to read the permitted OS library into container aliases, references and previews. `PhotoController::connectLibrary()` performs that one read after an explicit permission request when required. Configuring a container, entering the foreground and periodic refresh do not initiate native discovery. Later native assets require another explicit connection/import; viewing or transferring an existing reference can read that selected original into the container. The independent `PhotoLibrary::import()` and `PhotoLibrary::trash()` APIs remain available for other consumers that intentionally mutate an OS library.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000061",
+        "block_id": "b000062",
         "line": 102,
         "text": "`.societyphoto`, `.society-photos`, `society.photos` and `Society-<id>-<index>-<name>` remain compatible with existing data and transfers. The low-level native import adapter retains its Pictures/Society destination for explicit OS-library consumers; PhotoStore does not invoke it. C++ namespace and Android class are independent to avoid conflicts with the app. Do not enable the old implementation and SDK controller simultaneously in the same container.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000078",
+        "line": 129,
+        "text": "and exported CMake targets are unchanged; installation still places only public",
         "basis": "lexical_match",
         "context": "paragraph"
       }
     ],
     "commands": [
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "language": "sh",
         "code": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"<Qt>;<iiSocietyContainer>;<iiSocietyHelper>;<iiWebServer>;<LVRS>\" \\\n  -DCMAKE_INSTALL_PREFIX=\"$PWD/build/install\"\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\ncmake --install build\n"
       }
@@ -836,80 +972,94 @@
         "line": 3
       },
       {
-        "block_id": "b000013",
+        "block_id": "b000014",
         "label": "native photo views",
         "target": "docs/NativePhotoViews.md",
         "kind": "relative",
         "line": 25
       },
       {
-        "block_id": "b000021",
+        "block_id": "b000022",
         "label": "album objects and external service contracts",
         "target": "docs/Albums.md",
         "kind": "relative",
         "line": 36
       },
       {
-        "block_id": "b000063",
+        "block_id": "b000064",
         "label": "source-manifest.json",
         "target": "docs/source-manifest.json",
         "kind": "relative",
         "line": 104
       },
       {
-        "block_id": "b000063",
+        "block_id": "b000064",
         "label": "original operation contract",
         "target": "docs/SocietyReference.md",
         "kind": "relative",
         "line": 105
       },
       {
-        "block_id": "b000063",
+        "block_id": "b000064",
         "label": "platform integration",
         "target": "docs/Platforms.md",
         "kind": "relative",
         "line": 106
       },
       {
-        "block_id": "b000063",
+        "block_id": "b000064",
         "label": "extraction and verification results",
         "target": "docs/Extraction.md",
         "kind": "relative",
         "line": 106
       },
       {
-        "block_id": "b000069",
-        "label": "Apache License 2.0",
+        "block_id": "b000070",
+        "label": "Apache License, Version 2.0",
         "target": "LICENSE",
         "kind": "relative",
         "line": 113
       },
       {
-        "block_id": "b000080",
+        "block_id": "b000070",
+        "label": "NOTICE",
+        "target": "NOTICE",
+        "kind": "relative",
+        "line": 115
+      },
+      {
+        "block_id": "b000070",
+        "label": "docs/License.md",
+        "target": "docs/License.md",
+        "kind": "relative",
+        "line": 116
+      },
+      {
+        "block_id": "b000085",
         "label": "AGENT.md",
         "target": "AGENT.md",
         "kind": "relative",
-        "line": 134
+        "line": 141
       },
       {
-        "block_id": "b000080",
+        "block_id": "b000085",
         "label": "documentation index",
         "target": "docs/README.md",
         "kind": "relative",
-        "line": 135
+        "line": 142
       },
       {
-        "block_id": "b000080",
+        "block_id": "b000085",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 136
+        "line": 143
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

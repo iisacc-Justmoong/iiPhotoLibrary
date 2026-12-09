@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(iiPhotoLibrary VERSION 0.1.1 LANGUAGES CXX)
+set(iiPhotoLibrary_SPDX_LICENSE "Apache-2.0")
 include(./cmake/ModuleImports.cmake)
 
 
@@ -9,6 +10,7 @@ include(./cmake/ModuleImports.cmake)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)
+find_package(iiSDKCore 0.20 CONFIG REQUIRED COMPONENTS Contracts)
 include(cmake/LegacyViewOptions.cmake)
 if(BUILD_TESTING)
     add_test(NAME iiPhotoLibrary.ProviderAbiGuard
@@ -32,6 +34,9 @@ if(BUILD_TESTING)
         COMMAND "${CMAKE_COMMAND}" "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
             "-DCONSUMER_SCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/tests/installed_consumer.cmake"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/installed_consumer_policy.cmake")
+    add_test(NAME iiPhotoLibrary.License
+        COMMAND "${CMAKE_COMMAND}" "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/license_text.cmake")
 endif()
 option(BUILD_SHARED_LIBS "Build photo components as shared libraries" ON)
 if(EMSCRIPTEN AND BUILD_SHARED_LIBS)
@@ -95,7 +100,7 @@ target_include_directories(iiPhotoLibraryAlbums PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_include_directories(iiPhotoLibraryAlbums SYSTEM PRIVATE ThirdParty)
-target_link_libraries(iiPhotoLibraryAlbums PUBLIC Threads::Threads)
+target_link_libraries(iiPhotoLibraryAlbums PUBLIC Threads::Threads iiSDKCore::Contracts)
 set_target_properties(iiPhotoLibraryAlbums PROPERTIES EXPORT_NAME Albums CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON WINDOWS_EXPORT_ALL_SYMBOLS ON)
 if(BUILD_TESTING)
     add_test(NAME iiPhotoLibrary.source_layout COMMAND "${CMAKE_COMMAND}"
@@ -125,6 +130,7 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     set_tests_properties(iiPhotoLibrary.SmartAlbums PROPERTIES TIMEOUT 30)
     add_test(NAME iiPhotoLibrary.AlbumsInstalledConsumer COMMAND ${CMAKE_COMMAND}
         "-DGENERATOR=${CMAKE_GENERATOR}" "-DPROJECT_BUILD=${CMAKE_CURRENT_BINARY_DIR}" "-DPROJECT_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
+        "-DCORE_PACKAGE_DIR=${iiSDKCore_DIR}" "-DINSTALL_LIBDIR=${CMAKE_INSTALL_LIBDIR}" "-DINSTALL_DATADIR=${CMAKE_INSTALL_DATADIR}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/albums_installed_consumer.cmake")
     set_tests_properties(iiPhotoLibrary.AlbumsInstalledConsumer PROPERTIES TIMEOUT 120)
 endif()
@@ -184,6 +190,7 @@ if(IIPHOTOLIBRARY_BUILD_PRESENTATION)
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iiPhotoLibrary)
     set(_photo_bridge_package "${CMAKE_INSTALL_LIBDIR}/cmake/iiPhotoLibraryPresentationBridge")
     install(EXPORT iiPhotoLibraryPresentationBridgeTargets NAMESPACE iiPhotoLibrary:: DESTINATION "${_photo_bridge_package}")
+    set(iiPhotoLibraryPresentationBridge_SPDX_LICENSE "Apache-2.0")
     configure_package_config_file(cmake/iiPhotoLibraryPresentationBridgeConfig.cmake.in
         "${CMAKE_CURRENT_BINARY_DIR}/iiPhotoLibraryPresentationBridgeConfig.cmake" INSTALL_DESTINATION "${_photo_bridge_package}")
     write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/iiPhotoLibraryPresentationBridgeConfigVersion.cmake"
@@ -357,7 +364,7 @@ if(IIPHOTOLIBRARY_ALBUMS_ONLY)
 endif()
 install(FILES ThirdParty/nlohmann/LICENSE.MIT DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibrary/licenses/nlohmann-json)
 install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibrary/docs)
-install(FILES README.md DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibrary)
+install(FILES LICENSE NOTICE README.md DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibrary)
 set(package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/iiPhotoLibrary")
 install(EXPORT iiPhotoLibraryAlbumTargets NAMESPACE iiPhotoLibrary:: DESTINATION ${package_dir})
 if(IIPHOTOLIBRARY_HAS_LEGACY)
