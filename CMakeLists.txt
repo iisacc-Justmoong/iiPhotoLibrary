@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(iiPhotoLibrary VERSION 0.1.1 LANGUAGES CXX)
 set(iiPhotoLibrary_SPDX_LICENSE "Apache-2.0")
+include(./cmake/ModuleImports.cmake)
 
 
 
@@ -9,6 +10,7 @@ set(iiPhotoLibrary_SPDX_LICENSE "Apache-2.0")
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)
+find_package(iiSDKCore 0.20 CONFIG REQUIRED COMPONENTS Contracts)
 include(cmake/LegacyViewOptions.cmake)
 if(BUILD_TESTING)
     add_test(NAME iiPhotoLibrary.ProviderAbiGuard
@@ -98,7 +100,7 @@ target_include_directories(iiPhotoLibraryAlbums PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_include_directories(iiPhotoLibraryAlbums SYSTEM PRIVATE ThirdParty)
-target_link_libraries(iiPhotoLibraryAlbums PUBLIC Threads::Threads)
+target_link_libraries(iiPhotoLibraryAlbums PUBLIC Threads::Threads iiSDKCore::Contracts)
 set_target_properties(iiPhotoLibraryAlbums PROPERTIES EXPORT_NAME Albums CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON WINDOWS_EXPORT_ALL_SYMBOLS ON)
 if(BUILD_TESTING)
     add_test(NAME iiPhotoLibrary.source_layout COMMAND "${CMAKE_COMMAND}"
@@ -128,6 +130,7 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     set_tests_properties(iiPhotoLibrary.SmartAlbums PROPERTIES TIMEOUT 30)
     add_test(NAME iiPhotoLibrary.AlbumsInstalledConsumer COMMAND ${CMAKE_COMMAND}
         "-DGENERATOR=${CMAKE_GENERATOR}" "-DPROJECT_BUILD=${CMAKE_CURRENT_BINARY_DIR}" "-DPROJECT_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
+        "-DCORE_PACKAGE_DIR=${iiSDKCore_DIR}" "-DINSTALL_LIBDIR=${CMAKE_INSTALL_LIBDIR}" "-DINSTALL_DATADIR=${CMAKE_INSTALL_DATADIR}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/albums_installed_consumer.cmake")
     set_tests_properties(iiPhotoLibrary.AlbumsInstalledConsumer PROPERTIES TIMEOUT 120)
 endif()
@@ -234,23 +237,39 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     endif()
     add_test(NAME iiPhotoLibrary.NativeAlbumBridge COMMAND iiPhotoLibraryAlbumBridgeTests)
     set_tests_properties(iiPhotoLibrary.NativeAlbumBridge PROPERTIES TIMEOUT 30)
-    find_package(Qt6 6.8.3 EXACT REQUIRED COMPONENTS Test)
+    add_executable(iiPhotoLibraryFlatModelContractTests tests/flat_model_contract_tests.cpp)
+    target_link_libraries(iiPhotoLibraryFlatModelContractTests PRIVATE Qt6::Core)
+    target_compile_features(iiPhotoLibraryFlatModelContractTests PRIVATE cxx_std_23)
+    add_test(NAME iiPhotoLibrary.flat_model_contract COMMAND iiPhotoLibraryFlatModelContractTests)
     add_executable(iiPhotoLibraryGalleryModelTests tests/gallery_model.cpp)
-    target_link_libraries(iiPhotoLibraryGalleryModelTests PRIVATE iiPhotoLibrary::iiPhotoLibrary Qt6::Test)
-    set_target_properties(iiPhotoLibraryGalleryModelTests PROPERTIES AUTOMOC ON)
+    target_link_libraries(iiPhotoLibraryGalleryModelTests PRIVATE iiPhotoLibrary::iiPhotoLibrary)
     add_test(NAME iiPhotoLibrary.gallery_model COMMAND iiPhotoLibraryGalleryModelTests)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME iiPhotoLibrary.gallery_ctest_contract COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ctest_gallery.py")
     set_tests_properties(iiPhotoLibrary.gallery_model PROPERTIES TIMEOUT 30)
+    add_executable(iiPhotoLibraryCTestSupportTests tests/ctest_support.cpp)
+    target_link_libraries(iiPhotoLibraryCTestSupportTests PRIVATE Qt6::Core)
+    target_compile_features(iiPhotoLibraryCTestSupportTests PRIVATE cxx_std_23)
+    add_test(NAME iiPhotoLibrary.CTestSupport COMMAND iiPhotoLibraryCTestSupportTests)
+    add_executable(iiPhotoLibraryTouchSupportTests tests/legacy_touch_support.cpp)
+    target_link_libraries(iiPhotoLibraryTouchSupportTests PRIVATE Qt6::Gui)
+    target_compile_features(iiPhotoLibraryTouchSupportTests PRIVATE cxx_std_23)
+    add_test(NAME iiPhotoLibrary.TouchSupport COMMAND iiPhotoLibraryTouchSupportTests)
+    add_test(NAME iiPhotoLibrary.PhotosCTestContract COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ctest_photos.py")
     if(IIPHOTOLIBRARY_BUILD_PRESENTATION)
         add_executable(iiPhotoLibraryPresentationBridgeTests tests/photo_presentation_bridge.cpp)
-        target_link_libraries(iiPhotoLibraryPresentationBridgeTests PRIVATE iiPhotoLibrary::PresentationBridge Qt6::Test)
-        set_target_properties(iiPhotoLibraryPresentationBridgeTests PROPERTIES AUTOMOC ON)
+        target_link_libraries(iiPhotoLibraryPresentationBridgeTests PRIVATE iiPhotoLibrary::PresentationBridge)
         add_test(NAME iiPhotoLibrary.PresentationBridge COMMAND iiPhotoLibraryPresentationBridgeTests)
         set_tests_properties(iiPhotoLibrary.PresentationBridge PROPERTIES TIMEOUT 30)
+        add_test(NAME iiPhotoLibrary.PresentationBridgeCTestContract COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ctest_presentation_bridge.py")
     endif()
     find_package(iiSocietyHelper 0.10.0 CONFIG REQUIRED)
     qt_add_executable(iiPhotoLibraryTests tests/tst_photos.cpp)
     target_link_libraries(iiPhotoLibraryTests PRIVATE iiPhotoLibrary::iiPhotoLibrary
-        iiSocietyHelper::iiSocietyHelper Qt6::Test Qt6::Gui)
+        iiSocietyHelper::iiSocietyHelper Qt6::Gui)
     if(UNIX AND TARGET iiSharedCanvas::Core)
         # CMake may treat this SDK directory as implicit because of LIBRARY_PATH,
         # but the helper's transitive shared libraries still need it at runtime.
@@ -280,7 +299,7 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         endif()
         qt_add_executable(iiPhotoLibraryLegacyViewTests tests/tst_photos.cpp)
         target_link_libraries(iiPhotoLibraryLegacyViewTests PRIVATE iiPhotoLibrary::iiPhotoLibrary
-            iiSocietyHelper::iiSocietyHelper Qt6::Test Qt6::Quick Qt6::QuickControls2)
+            iiSocietyHelper::iiSocietyHelper Qt6::Quick Qt6::QuickControls2)
         if(UNIX AND TARGET iiSharedCanvas::Core)
             set_property(TARGET iiPhotoLibraryLegacyViewTests APPEND PROPERTY BUILD_RPATH "$<TARGET_FILE_DIR:iiSharedCanvas::Core>")
         endif()

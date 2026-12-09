@@ -8,6 +8,7 @@ include(CMakeFindDependencyMacro)
 
 
 find_dependency(Threads)
+find_dependency(iiSDKCore 0.20 CONFIG COMPONENTS Contracts)
 include("${CMAKE_CURRENT_LIST_DIR}/iiPhotoLibraryAlbumTargets.cmake")
 set(iiPhotoLibrary_Albums_FOUND TRUE)
 set(iiPhotoLibrary_Library_FOUND @IIPHOTOLIBRARY_HAS_LEGACY@)
