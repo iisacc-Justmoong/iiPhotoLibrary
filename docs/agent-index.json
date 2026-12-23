@@ -13,14 +13,14 @@
     {
       "document_id": "urn:iisacc:document:96eb13ac539ca3515cb2d9f1754d469dbabb17223361e20bb5f861c197e86c5b",
       "source": "AGENT.md",
-      "agent_json": "docs/Entrypoints/AGENT.agent.json",
-      "source_sha256": "460659a10008d08aa29bfb3878466e55e9c708c7f822f77985180d42e0720833",
+      "agent_json": "docs/entrypoints/AGENT.agent.json",
+      "source_sha256": "b20e4f7883c355ec4dddedf4fb23d621da674d4b4192053cc25ecb985bb96434",
       "role": "instructions"
     },
     {
       "document_id": "urn:iisacc:document:653e4548eb79591e36c61eb907a6722f96aa12c2ee742ad05a8912bdfed35bf8",
       "source": "README.md",
-      "agent_json": "docs/Entrypoints/README.agent.json",
+      "agent_json": "docs/entrypoints/README.agent.json",
       "source_sha256": "3c1c44fac74a9f1598dd059f92d68ca009b716075b5029fd3e51a9c418e35345",
       "role": "overview"
     },
@@ -49,7 +49,7 @@
       "document_id": "urn:iisacc:document:b83c9436ad8dccd88ab6ee12c7f2f542ffa8a0e350aabb61b1c451b66de06bc0",
       "source": "docs/DynamicLinking.md",
       "agent_json": "docs/DynamicLinking.agent.json",
-      "source_sha256": "681c7afbaaa2034b1a3d128f441fc0857df3fb750eb9183075e1986afcbb99f6",
+      "source_sha256": "5cd601cec8c30c70f0e7c1754960c0cd40bf7d61ad30f26b7b5acd409f2ff26a",
       "role": "guide"
     },
     {
@@ -70,7 +70,7 @@
       "document_id": "urn:iisacc:document:aa40ad521de99c18d293761c67dc64e8b91c9a0e1e74fd1d244f26dacd273a8f",
       "source": "docs/NativePhotoViews.md",
       "agent_json": "docs/NativePhotoViews.agent.json",
-      "source_sha256": "979026164b64f3ac66b4b659c594fcb2a87155ee7dbe544fa0ac74e04b1de048",
+      "source_sha256": "cc4d0cb8376383fa81e4bae9e6c0599186e8779477d7da8b3c6636692aa42a97",
       "role": "guide"
     },
     {
@@ -124,7 +124,7 @@
     "source_authority": "markdown"
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

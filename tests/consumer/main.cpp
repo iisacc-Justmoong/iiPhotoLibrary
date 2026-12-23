@@ -50,6 +50,15 @@ int main(int argc, char **argv) {
     if (albums.smartAlbum(iiPhotoLibrary::SmartAlbumKind::Favorite)->snapshot().contents.photos.size() != 1) return 12;
     const QString id(64, 'a');
     if (iiPhotoLibrary::importedPhotoId(iiPhotoLibrary::importedResourceName(id, 0, "hello.jpg")) != id) return 3;
+    // This external consumer calls the free functions through the shared
+    // library boundary as well as exercising their published values.
+    using iiPhotoLibrary::Access;
+    if (iiPhotoLibrary::accessName(Access::Full) != "full" ||
+        iiPhotoLibrary::accessName(Access::Limited) != "limited" ||
+        iiPhotoLibrary::accessName(Access::NotDetermined) != "notDetermined" ||
+        iiPhotoLibrary::accessName(Access::Denied) != "denied" ||
+        iiPhotoLibrary::accessName(Access::Unsupported) != "unsupported" ||
+        !iiPhotoLibrary::importedPhotoId("invalid").isEmpty()) return 13;
     iiPhotoLibrary::PhotoController controller({}, nullptr, library);
 #ifdef PHOTO_CONSUMER_LEGACY_QML
     QQmlEngine engine;

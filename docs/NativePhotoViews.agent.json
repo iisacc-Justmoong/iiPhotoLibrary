@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/NativePhotoViews.md",
-    "sha256": "979026164b64f3ac66b4b659c594fcb2a87155ee7dbe544fa0ac74e04b1de048",
-    "bytes": 18900,
-    "line_count": 218,
+    "sha256": "cc4d0cb8376383fa81e4bae9e6c0599186e8779477d7da8b3c6636692aa42a97",
+    "bytes": 21491,
+    "line_count": 255,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -196,81 +196,81 @@
       "raw": "\n"
     },
     {
-      "id": "b000025",
       "kind": "paragraph",
       "start_line": 117,
-      "end_line": 120,
-      "raw": "기본 테스트는 기존 사진 서비스와 설치 소비자 검사를 유지하면서 Qt Quick과 LVRS를\n요구하지 않는다. 레거시 QML의 두 갤러리 검사는\n`IIPHOTOLIBRARY_TEST_LEGACY_QML=ON`을 지정했을 때 별도 테스트로 추가된다.\n새 LVUI 화면의 동작은 아래의 독립 소비자 검사에서 검증한다.\n"
+      "end_line": 121,
+      "raw": "이 호환 브리지를 독립된 iOS 정적 라이브러리로 구성할 때는 Qt 플러그인 자동\n탐색을 기본적으로 건너뛴다. 브리지는 앱 진입점과 플러그인 선택을 소유하지\n않으며, 최종 앱이 필요한 플러그인을 선택한다. 호출자가 탐색 옵션을 명시하면\n그 값을 유지한다. 공유 브리지, 다른 플랫폼과 상위 프로젝트의 하위 디렉터리로\n구성된 브리지에는 이 기본값을 적용하지 않는다.\n",
+      "id": "b000025"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 121,
-      "end_line": 121,
+      "start_line": 122,
+      "end_line": 122,
       "raw": "\n"
     },
     {
-      "id": "b000027",
       "kind": "paragraph",
-      "start_line": 122,
-      "end_line": 168,
-      "raw": "현재 갤러리의 C++ 모델과 Qt 서비스 어댑터는 항목 선택·부분 변경·수명 종료를\n헤드리스 테스트한다. 최초 데이터가 도착하면 최신 항목을 드러내고, 이후 목록\n변경은 사용자의 탐색 위치를 유지한다. 앱 호스트는 화면을 숨길 때 `hide()`,\n다시 보일 때 `show()`를 호출하여 우선순위를 비우고 최신 위치로 재진입한다.\n뷰포트 폭과 높이는 기본적으로 0으로 두어 호스트 배치에 맞추며, 호스트가 필요한\n축만 명시적인 논리 픽셀 크기로 지정할 수 있다. 갤러리 폭이 기존 화면과 같은\n600 논리 px 미만이면 가져오기·추가·새로고침을 세로로 놓는다. 배치 크기가 실제로\n바뀔 때만 이벤트를 받아 전환하며 폴링하지 않는다.\n크기 슬라이더는 기존 확대 범위인 56–400 논리 px를 관측 가능한 썸네일 크기에\n양방향 연결해 포인터·키보드·접근성 명령으로 갤러리 크기를 조절한다. 갤러리의\n터치 핀치도 iiGUI 이벤트를 받아 같은 크기 범위에 적용하며 숨긴 화면에서는 거절한다.\n핀치 중심의 사진과 행 내 상대 위치는 열 수가 달라져도 가능한 한 같은 지점에 유지한다.\n보조 클릭은 해당 행에 붙인 LVUI ContextMenu를 열며, 열기·복사·복제·공유·삭제를\n다른 선택 행과 무관하게 그 사진의 ID로 전달한다. 메뉴가 열리면 정보 시트를 열지\n않고 해당 사진을 선택한다. 숨겨지거나 제거된 행은 이후 명령을 전달하지 않는다.\n터치 길게 누르기도 iiGUI의 컨텍스트 메뉴에 연결되며, 헤드리스 검사에서 선택한\n사진의 메뉴만 열리고 일반 탭은 발생하지 않는지 확인한다. 가로 드래그는 기존과\n같이 누르기 시작 시점에서 180 논리 px 이동을 두 배 확대에 대응하고 누른 사진의\n상대 위치를 유지한다. 확대 한계에 닿은 뒤 되돌릴 때도 최초 크기와 누적 이동을\n기준으로 판정한다.\n드래그가 시작되면 사진 선택은 취소하며 일반 클릭과 세로 스크롤은 유지한다.\n파일 정보에는 시안과 기존 화면처럼 유형·크기·생성 시각의 이름과 값을 표시한다.\n크기는 원본 바이트 수를 유지하면서 1024 단위와 번역 가능한 단위 문자열로 표시하고,\n유효한 시간대가 포함된 ISO 시각은 사용자 기기의 현지 시각으로 변환한다. 알 수 없는\n시각 형식은 원본 문자열을 보존한다. 화면에서 쓰는 레이블·단위는 카탈로그로 공급하며,\n언어나 선택한 항목이 변경될 때 관련 텍스트만 갱신한다.\nSociety macOS 소스는 기존 사진 서비스와 이 뷰를 iiGUI 표면에 연결한다. 기존\n서비스·브리지·생성 뷰를 모의 페인트 장치로 조합한 검사는 사진 선택과 변경·삭제를\n확인한다. 실제 앱 창이나 GPU 출력, 핀치·드래그·길게 누르기의 실제 기기 입력 및\n나머지 운영체제의 앱 호스트는 검증하지 않았다.\nSociety의 Windows 데스크톱 소스 구성에도 같은 LVUI 뷰와 사진 서비스를 연결했으며,\n표면·입력의 실제 Windows 제품 링크와 실행은 아직 검증하지 않았다.\n기존 Qt 사진 서비스의 미리보기는 `previewStamp`가 준비된 경우에만 LVUI에\n주소를 공개한다. 준비가 취소되면 선택된 정보의 주소도 지우고, 새 리비전이\n준비되면 다시 공개한다. 이 규칙은 해당 서비스 어댑터의 계약이며 네이티브\n`PhotoEntry`가 리비전 없는 주소를 사용하는 것을 제한하지 않는다.\n호스트는 `previewChanged`를 이미지 로더의 무효화에 연결한다. 행의 새 주소,\n새 리비전 또는 재삽입된 주소는 화면의 관측 가능한 값이 바뀌기 전에 무효화한다.\n하나의 스냅샷이나 행 묶음에서 같은 주소는 한 번만 무효화하며 변경 없는 정보\n갱신은 무효화하지 않는다. 이 처리는 사진 서비스의 변경 통지 또는 명시적 복구\n조회에만 반응하고 별도의 주기적 검사나 이미지 읽기를 시작하지 않는다.\n2026-11-15에는 준비되지 않은 기존 서비스 미리보기의 숨김·재공개, 같은 주소의\n리비전 변경과 삭제 후 재삽입, 중복 주소 묶음 및 무효화 실패 후 재시도를 검사했다.\nQt 서비스와 설치 브리지 검사, 설치 프레젠테이션과 AOT 생성 LVUI의 헤드리스\n소비자 검사, 모델의 AddressSanitizer·UndefinedBehaviorSanitizer 검사가 통과했다.\n변경된 모델은 Windows x86-64 객체로 교차 컴파일했으며 Windows 링크·실행과\n실제 앱 창 표시, Core 자체의 sanitizer 계측은 검증하지 않았다.\n"
+      "start_line": 123,
+      "end_line": 129,
+      "raw": "2026-12-16 iOS arm64의 독립 브리지를 실제 Qt·iPhoneOS SDK로 구성하고\n라이브러리와 설치 스테이징을 빌드했다. 호출자에게 플러그인 제외 플래그를\n받지 않았으며 구성 로그에 `CMake Error:`가 없었다. iiPhotoLibrary 전체도\niiSDKBuilder로 별도 빌드했으며, 그 전체 모듈 빌드에는 플러그인 제외 옵션을\n별도로 전달했다. macOS 브리지 CTest 4건은 호환 동작과 iOS 기본값, 명시적\n재정의, 데스크톱·공유 빌드 및 상위 앱의 탐색 범위를 검사한다. 설정 범위 검사는\n가상 패키지를 사용하고, 실제 기기 실행은 포함하지 않는다.\n",
+      "id": "b000027"
     },
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 169,
-      "end_line": 169,
+      "start_line": 130,
+      "end_line": 130,
       "raw": "\n"
     },
     {
-      "id": "b000029",
       "kind": "paragraph",
-      "start_line": 170,
-      "end_line": 177,
-      "raw": "설치 스테이징의 LVUI 뷰와 프레젠테이션 라이브러리를 결합한 창 없는 검사는\n120개 사진의 최신 위치, 가시 키, 선택, 정보 시트, 보조 클릭 메뉴의 행별 명령,\n원본 열기와 화면 숨김을\n확인한다. 파일 드롭은 앱이 주입한 파일 명령에 전달하고, 주입한 이미지 공급자의\n래스터가 그리기 목록에 들어가며 같은 주소의 새 리비전이 공급자를 무효화하는지도\n확인한다. 기존\nQt 화면 검사에서 만든 캡처는 각 테스트의 임시 리소스 디렉터리에 저장하고 종료 시\n정리한다. 기존 사용자의 `resources/photos`는 덮어쓰지 않는다.\n"
+      "start_line": 131,
+      "end_line": 138,
+      "raw": "앞서 생성된 Society iOS 개발 번들의 링크 입력과 이번 브리지의\n`PhotoPresentationBridge.o`는 바이트 단위로 일치했다. 이는 브리지 객체의 정적\n대조이며 다른 사진 SDK 전체의 동일성이나 실제 기기 동작을 뜻하지 않는다.\n[빌드와 대조 결과](../build/qt-bridge-plugin-scope-evidence-20261216.json)를 보존한다.\n이후 새 사진 모듈과 브리지를 선택한 Society iOS 개발 빌드도 iiSDKBuilder로\n완료했다. 브리지 구성에 호출자 플래그를 전달하지 않았고 실제 앱 링크 입력에\n새 사진 모듈과 브리지가 포함된다. [제품 정적 대조](../../../Product/Society/build/ios-bridge-defaults-static-evidence-20261216.json)는\n빌드·링크 범위의 증거이며 앱 설치나 실행 결과는 아니다.\n",
+      "id": "b000029"
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 178,
-      "end_line": 178,
+      "start_line": 139,
+      "end_line": 139,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 179,
-      "end_line": 182,
-      "raw": "`tests/lvui-public-consumer`는 설치 스테이징의 LVUI·사진 프레젠테이션과 동적\niiGUI를 공개 `PaintView` API로 조합해 생성 뷰를 마운트한다. 가로 드래그 확대와\n선택 방지, 호스트 종료를 검사하며 iiGUI의 비공개 위젯 상태 헤더를 요구하지 않는다.\n검사용 그리기 장치는 모의 객체이므로 실제 GPU나 앱 창 표시를 검증하지 않는다.\n"
+      "start_line": 140,
+      "end_line": 143,
+      "raw": "기본 테스트는 기존 사진 서비스와 설치 소비자 검사를 유지하면서 Qt Quick과 LVRS를\n요구하지 않는다. 레거시 QML의 두 갤러리 검사는\n`IIPHOTOLIBRARY_TEST_LEGACY_QML=ON`을 지정했을 때 별도 테스트로 추가된다.\n새 LVUI 화면의 동작은 아래의 독립 소비자 검사에서 검증한다.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 183,
-      "end_line": 183,
+      "start_line": 144,
+      "end_line": 144,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 184,
-      "end_line": 192,
-      "raw": "2026-11-15에는 잘못된 스레드의 빈 변경·숨김·행 명령이 상태를 바꾸지 않는지,\n소유 스레드의 변경과 동시에 들어오는 거부 요청, 파괴 시 대기 쿼리 취소를 검사했다.\n별도의 직접 행 선택 알림에서 모델이 파괴되어도 남은 선택 갱신을 중단한다.\n프레젠테이션 코드와 검사에 ThreadSanitizer를, 별도 빌드에 AddressSanitizer와\nUndefinedBehaviorSanitizer를 적용했으며 세 검사가 통과했다. 링크된 Core 스테이징은\n이 sanitizer 빌드에 포함되지 않으므로 Core 전체의 경쟁 조건까지 검증한 결과는 아니다.\n설치 스테이징을 사용하는 LVUI 공개 소비자와 Qt 서비스 브리지 검사도 통과했다.\n변경된 C++ 모델은 MinGW x86-64 객체로 교차 컴파일했으며 Windows 링크·실행이나\n실제 앱 표시를 검증하지 않았다. 시스템 설치본은 갱신하지 않았다.\n"
+      "start_line": 145,
+      "end_line": 191,
+      "raw": "현재 갤러리의 C++ 모델과 Qt 서비스 어댑터는 항목 선택·부분 변경·수명 종료를\n헤드리스 테스트한다. 최초 데이터가 도착하면 최신 항목을 드러내고, 이후 목록\n변경은 사용자의 탐색 위치를 유지한다. 앱 호스트는 화면을 숨길 때 `hide()`,\n다시 보일 때 `show()`를 호출하여 우선순위를 비우고 최신 위치로 재진입한다.\n뷰포트 폭과 높이는 기본적으로 0으로 두어 호스트 배치에 맞추며, 호스트가 필요한\n축만 명시적인 논리 픽셀 크기로 지정할 수 있다. 갤러리 폭이 기존 화면과 같은\n600 논리 px 미만이면 가져오기·추가·새로고침을 세로로 놓는다. 배치 크기가 실제로\n바뀔 때만 이벤트를 받아 전환하며 폴링하지 않는다.\n크기 슬라이더는 기존 확대 범위인 56–400 논리 px를 관측 가능한 썸네일 크기에\n양방향 연결해 포인터·키보드·접근성 명령으로 갤러리 크기를 조절한다. 갤러리의\n터치 핀치도 iiGUI 이벤트를 받아 같은 크기 범위에 적용하며 숨긴 화면에서는 거절한다.\n핀치 중심의 사진과 행 내 상대 위치는 열 수가 달라져도 가능한 한 같은 지점에 유지한다.\n보조 클릭은 해당 행에 붙인 LVUI ContextMenu를 열며, 열기·복사·복제·공유·삭제를\n다른 선택 행과 무관하게 그 사진의 ID로 전달한다. 메뉴가 열리면 정보 시트를 열지\n않고 해당 사진을 선택한다. 숨겨지거나 제거된 행은 이후 명령을 전달하지 않는다.\n터치 길게 누르기도 iiGUI의 컨텍스트 메뉴에 연결되며, 헤드리스 검사에서 선택한\n사진의 메뉴만 열리고 일반 탭은 발생하지 않는지 확인한다. 가로 드래그는 기존과\n같이 누르기 시작 시점에서 180 논리 px 이동을 두 배 확대에 대응하고 누른 사진의\n상대 위치를 유지한다. 확대 한계에 닿은 뒤 되돌릴 때도 최초 크기와 누적 이동을\n기준으로 판정한다.\n드래그가 시작되면 사진 선택은 취소하며 일반 클릭과 세로 스크롤은 유지한다.\n파일 정보에는 시안과 기존 화면처럼 유형·크기·생성 시각의 이름과 값을 표시한다.\n크기는 원본 바이트 수를 유지하면서 1024 단위와 번역 가능한 단위 문자열로 표시하고,\n유효한 시간대가 포함된 ISO 시각은 사용자 기기의 현지 시각으로 변환한다. 알 수 없는\n시각 형식은 원본 문자열을 보존한다. 화면에서 쓰는 레이블·단위는 카탈로그로 공급하며,\n언어나 선택한 항목이 변경될 때 관련 텍스트만 갱신한다.\nSociety macOS 소스는 기존 사진 서비스와 이 뷰를 iiGUI 표면에 연결한다. 기존\n서비스·브리지·생성 뷰를 모의 페인트 장치로 조합한 검사는 사진 선택과 변경·삭제를\n확인한다. 실제 앱 창이나 GPU 출력, 핀치·드래그·길게 누르기의 실제 기기 입력 및\n나머지 운영체제의 앱 호스트는 검증하지 않았다.\nSociety의 Windows 데스크톱 소스 구성에도 같은 LVUI 뷰와 사진 서비스를 연결했으며,\n표면·입력의 실제 Windows 제품 링크와 실행은 아직 검증하지 않았다.\n기존 Qt 사진 서비스의 미리보기는 `previewStamp`가 준비된 경우에만 LVUI에\n주소를 공개한다. 준비가 취소되면 선택된 정보의 주소도 지우고, 새 리비전이\n준비되면 다시 공개한다. 이 규칙은 해당 서비스 어댑터의 계약이며 네이티브\n`PhotoEntry`가 리비전 없는 주소를 사용하는 것을 제한하지 않는다.\n호스트는 `previewChanged`를 이미지 로더의 무효화에 연결한다. 행의 새 주소,\n새 리비전 또는 재삽입된 주소는 화면의 관측 가능한 값이 바뀌기 전에 무효화한다.\n하나의 스냅샷이나 행 묶음에서 같은 주소는 한 번만 무효화하며 변경 없는 정보\n갱신은 무효화하지 않는다. 이 처리는 사진 서비스의 변경 통지 또는 명시적 복구\n조회에만 반응하고 별도의 주기적 검사나 이미지 읽기를 시작하지 않는다.\n2026-11-15에는 준비되지 않은 기존 서비스 미리보기의 숨김·재공개, 같은 주소의\n리비전 변경과 삭제 후 재삽입, 중복 주소 묶음 및 무효화 실패 후 재시도를 검사했다.\nQt 서비스와 설치 브리지 검사, 설치 프레젠테이션과 AOT 생성 LVUI의 헤드리스\n소비자 검사, 모델의 AddressSanitizer·UndefinedBehaviorSanitizer 검사가 통과했다.\n변경된 모델은 Windows x86-64 객체로 교차 컴파일했으며 Windows 링크·실행과\n실제 앱 창 표시, Core 자체의 sanitizer 계측은 검증하지 않았다.\n"
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 193,
-      "end_line": 193,
+      "start_line": 192,
+      "end_line": 192,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 194,
+      "start_line": 193,
       "end_line": 200,
-      "raw": "2026-11-15 macOS에서 기본 구성의 전체 검사 21개와 설치된 프레젠테이션을 사용하는\nLVUI 소비자 검사가 통과했다. 소비자는 파일 유형·크기·시각이 선택 항목과 영어·한국어\n전환에 반응하는지 확인한다. 별도 레거시 구성의 갤러리·검사 목록·설치 소비자 검사도\n3개 모두 통과했다. 시간대가 다른 문자열이 같은 시각으로 변환되는지와 잘못된 입력의\n원본 보존도 검사했다. 표시 형식 구현은 Windows MinGW, Android NDK, iOS arm64,\nWebAssembly에서 문법 교차 검사했으며 해당 플랫폼에서 빌드된 앱이나 기기 실행을\n검증한 것은 아니다.\n"
+      "raw": "설치 스테이징의 LVUI 뷰와 프레젠테이션 라이브러리를 결합한 창 없는 검사는\n120개 사진의 최신 위치, 가시 키, 선택, 정보 시트, 보조 클릭 메뉴의 행별 명령,\n원본 열기와 화면 숨김을\n확인한다. 파일 드롭은 앱이 주입한 파일 명령에 전달하고, 주입한 이미지 공급자의\n래스터가 그리기 목록에 들어가며 같은 주소의 새 리비전이 공급자를 무효화하는지도\n확인한다. 기존\nQt 화면 검사에서 만든 캡처는 각 테스트의 임시 리소스 디렉터리에 저장하고 종료 시\n정리한다. 기존 사용자의 `resources/photos`는 덮어쓰지 않는다.\n"
     },
     {
       "id": "b000036",
@@ -284,7 +284,7 @@
       "kind": "paragraph",
       "start_line": 202,
       "end_line": 205,
-      "raw": "현재 테스트 환경에는 동일한 Core 버전 번호를 사용하면서 `TaskToken`의 크기가 다른\n설치본이 함께 존재한다. iiGUI·사진 모델·호스트는 빌드와 실행에서 같은 Core ABI를\n사용해야 한다. 검사는 각 구성요소를 동일한 Core 스테이징으로 다시 빌드해 수행했다.\n같은 버전 표기만으로 다른 Core 바이너리와의 ABI 호환을 보장하지 않는다.\n"
+      "raw": "`tests/lvui-public-consumer`는 설치 스테이징의 LVUI·사진 프레젠테이션과 동적\niiGUI를 공개 `PaintView` API로 조합해 생성 뷰를 마운트한다. 가로 드래그 확대와\n선택 방지, 호스트 종료를 검사하며 iiGUI의 비공개 위젯 상태 헤더를 요구하지 않는다.\n검사용 그리기 장치는 모의 객체이므로 실제 GPU나 앱 창 표시를 검증하지 않는다.\n"
     },
     {
       "id": "b000038",
@@ -297,36 +297,194 @@
       "id": "b000039",
       "kind": "paragraph",
       "start_line": 207,
-      "end_line": 209,
-      "raw": "설치 소비자의 구형 QML 선언은 `tests/Legacy/PhotoConsumerQmlFixture.qml`에\n격리했다. 사진 서비스와 앨범 소비자 검사는 기존 테스트에서 계속 수행한다.\n2026-11-15 레거시 설치 소비자를 새 리소스 경로로 다시 빌드해 통과했다.\n"
+      "end_line": 215,
+      "raw": "2026-11-15에는 잘못된 스레드의 빈 변경·숨김·행 명령이 상태를 바꾸지 않는지,\n소유 스레드의 변경과 동시에 들어오는 거부 요청, 파괴 시 대기 쿼리 취소를 검사했다.\n별도의 직접 행 선택 알림에서 모델이 파괴되어도 남은 선택 갱신을 중단한다.\n프레젠테이션 코드와 검사에 ThreadSanitizer를, 별도 빌드에 AddressSanitizer와\nUndefinedBehaviorSanitizer를 적용했으며 세 검사가 통과했다. 링크된 Core 스테이징은\n이 sanitizer 빌드에 포함되지 않으므로 Core 전체의 경쟁 조건까지 검증한 결과는 아니다.\n설치 스테이징을 사용하는 LVUI 공개 소비자와 Qt 서비스 브리지 검사도 통과했다.\n변경된 C++ 모델은 MinGW x86-64 객체로 교차 컴파일했으며 Windows 링크·실행이나\n실제 앱 표시를 검증하지 않았다. 시스템 설치본은 갱신하지 않았다.\n"
     },
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 210,
-      "end_line": 210,
+      "start_line": 216,
+      "end_line": 216,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "paragraph",
-      "start_line": 211,
-      "end_line": 214,
-      "raw": "독립 사진 프레젠테이션과 LVUI 소비자는 iPhoneOS 18 arm64 및 Android\narm64/API 24로도 빌드·링크했다. 생성된 뷰와 iiGUI 호스트 마운트 심벌이 같은\n소비 바이너리에 포함되는 것을 확인했다. 모바일 앱 패키지·기기 실행이나 사진\n서비스 연동을 검증한 것은 아니다.\n"
+      "start_line": 217,
+      "end_line": 223,
+      "raw": "2026-11-15 macOS에서 기본 구성의 전체 검사 21개와 설치된 프레젠테이션을 사용하는\nLVUI 소비자 검사가 통과했다. 소비자는 파일 유형·크기·시각이 선택 항목과 영어·한국어\n전환에 반응하는지 확인한다. 별도 레거시 구성의 갤러리·검사 목록·설치 소비자 검사도\n3개 모두 통과했다. 시간대가 다른 문자열이 같은 시각으로 변환되는지와 잘못된 입력의\n원본 보존도 검사했다. 표시 형식 구현은 Windows MinGW, Android NDK, iOS arm64,\nWebAssembly에서 문법 교차 검사했으며 해당 플랫폼에서 빌드된 앱이나 기기 실행을\n검증한 것은 아니다.\n"
     },
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 215,
-      "end_line": 215,
+      "start_line": 224,
+      "end_line": 224,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 216,
-      "end_line": 218,
+      "start_line": 225,
+      "end_line": 228,
+      "raw": "현재 테스트 환경에는 동일한 Core 버전 번호를 사용하면서 `TaskToken`의 크기가 다른\n설치본이 함께 존재한다. iiGUI·사진 모델·호스트는 빌드와 실행에서 같은 Core ABI를\n사용해야 한다. 검사는 각 구성요소를 동일한 Core 스테이징으로 다시 빌드해 수행했다.\n같은 버전 표기만으로 다른 Core 바이너리와의 ABI 호환을 보장하지 않는다.\n"
+    },
+    {
+      "id": "b000044",
+      "kind": "blank",
+      "start_line": 229,
+      "end_line": 229,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "paragraph",
+      "start_line": 230,
+      "end_line": 232,
+      "raw": "설치 소비자의 구형 QML 선언은 `tests/Legacy/PhotoConsumerQmlFixture.qml`에\n격리했다. 사진 서비스와 앨범 소비자 검사는 기존 테스트에서 계속 수행한다.\n2026-11-15 레거시 설치 소비자를 새 리소스 경로로 다시 빌드해 통과했다.\n"
+    },
+    {
+      "id": "b000046",
+      "kind": "blank",
+      "start_line": 233,
+      "end_line": 233,
+      "raw": "\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "paragraph",
+      "start_line": 234,
+      "end_line": 237,
+      "raw": "독립 사진 프레젠테이션과 LVUI 소비자는 iPhoneOS 18 arm64 및 Android\narm64/API 24로도 빌드·링크했다. 생성된 뷰와 iiGUI 호스트 마운트 심벌이 같은\n소비 바이너리에 포함되는 것을 확인했다. 모바일 앱 패키지·기기 실행이나 사진\n서비스 연동을 검증한 것은 아니다.\n"
+    },
+    {
+      "id": "b000048",
+      "kind": "blank",
+      "start_line": 238,
+      "end_line": 238,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "kind": "paragraph",
+      "start_line": 239,
+      "end_line": 241,
       "raw": "생성된 사진 화면을 외부 소유 `iiGUI::PaintView`와 테스트용 프레임 장치로\n구성해 사진 추가 입력, 모델 변경에 따른 갱신 필요 상태, 명시적 그리기와 종료\n수명 해제를 검사했다. 실제 GPU 출력이나 모바일 사진 서비스 연동은 포함하지 않는다.\n"
+    },
+    {
+      "id": "b000050",
+      "kind": "blank",
+      "start_line": 242,
+      "end_line": 242,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 243,
+      "end_line": 243,
+      "raw": "---\n",
+      "id": "b000051"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 244,
+      "end_line": 244,
+      "raw": "수정: Codex (GPT-6) · 2026-12-16 06:36 KST · 독립 iOS 사진 브리지의 플러그인 탐색 범위와 검증 기록\n",
+      "id": "b000052"
+    },
+    {
+      "id": "b000053",
+      "kind": "blank",
+      "start_line": 245,
+      "end_line": 245,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 246,
+      "end_line": 246,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000054"
+    },
+    {
+      "id": "b000055",
+      "kind": "blank",
+      "start_line": 247,
+      "end_line": 247,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 248,
+      "end_line": 248,
+      "raw": "- 변경: Codex | 2026-12-16T06:36:00+09:00 | iOS 정적 브리지의 기본 설정, 호출자·상위 앱 경계와 빌드·회귀 결과를 기록한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-16T06:36:00+09:00 | iOS 정적 브리지의 기본 설정, 호출자·상위 앱 경계와 빌드·회귀 결과를 기록한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000056"
+    },
+    {
+      "id": "b000057",
+      "kind": "blank",
+      "start_line": 249,
+      "end_line": 249,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 250,
+      "end_line": 250,
+      "raw": "---\n",
+      "id": "b000058"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 251,
+      "end_line": 251,
+      "raw": "수정: Codex (GPT-6) · 2026-12-16 06:52 KST · 새 사진 모듈을 사용하는 Society iOS 개발 빌드 검증 기록\n",
+      "id": "b000059"
+    },
+    {
+      "id": "b000060",
+      "kind": "blank",
+      "start_line": 252,
+      "end_line": 252,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 253,
+      "end_line": 253,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000061"
+    },
+    {
+      "id": "b000062",
+      "kind": "blank",
+      "start_line": 254,
+      "end_line": 254,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 255,
+      "end_line": 255,
+      "raw": "- 변경: Codex | 2026-12-16T06:52:00+09:00 | 새 사진 모듈과 브리지의 Society 개발 번들 링크 결과를 기록한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-16T06:52:00+09:00 | 새 사진 모듈과 브리지의 Society 개발 번들 링크 결과를 기록한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000063"
     }
   ],
   "outline": [
@@ -337,6 +495,22 @@
       "title": "LVUI 사진 라이브러리 화면",
       "anchor": "lvui-사진-라이브러리-화면",
       "start_line": 1
+    },
+    {
+      "block_id": "b000054",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 246
+    },
+    {
+      "block_id": "b000061",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록-1",
+      "start_line": 253
     }
   ],
   "indexes": {
@@ -378,77 +552,119 @@
       },
       {
         "block_id": "b000025",
-        "line": 118,
-        "text": "요구하지 않는다. 레거시 QML의 두 갤러리 검사는",
+        "line": 121,
+        "text": "구성된 브리지에는 이 기본값을 적용하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000027",
         "line": 129,
+        "text": "가상 패키지를 사용하고, 실제 기기 실행은 포함하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000029",
+        "line": 133,
+        "text": "대조이며 다른 사진 SDK 전체의 동일성이나 실제 기기 동작을 뜻하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000029",
+        "line": 134,
+        "text": "[빌드와 대조 결과](../build/qt-bridge-plugin-scope-evidence-20261216.json)를 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000031",
+        "line": 141,
+        "text": "요구하지 않는다. 레거시 QML의 두 갤러리 검사는",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000031",
+        "line": 143,
+        "text": "새 LVUI 화면의 동작은 아래의 독립 소비자 검사에서 검증한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 152,
         "text": "바뀔 때만 이벤트를 받아 전환하며 폴링하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000027",
-        "line": 136,
+        "block_id": "b000033",
+        "line": 159,
         "text": "않고 해당 사진을 선택한다. 숨겨지거나 제거된 행은 이후 명령을 전달하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000027",
-        "line": 157,
+        "block_id": "b000033",
+        "line": 169,
+        "text": "시각 형식은 원본 문자열을 보존한다. 화면에서 쓰는 레이블·단위는 카탈로그로 공급하며,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 180,
         "text": "`PhotoEntry`가 리비전 없는 주소를 사용하는 것을 제한하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000027",
-        "line": 161,
+        "block_id": "b000033",
+        "line": 184,
         "text": "갱신은 무효화하지 않는다. 이 처리는 사진 서비스의 변경 통지 또는 명시적 복구",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000027",
-        "line": 162,
+        "block_id": "b000033",
+        "line": 185,
         "text": "조회에만 반응하고 별도의 주기적 검사나 이미지 읽기를 시작하지 않는다.",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000031",
-        "line": 181,
-        "text": "선택 방지, 호스트 종료를 검사하며 iiGUI의 비공개 위젯 상태 헤더를 요구하지 않는다.",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000031",
-        "line": 182,
-        "text": "검사용 그리기 장치는 모의 객체이므로 실제 GPU나 앱 창 표시를 검증하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000037",
         "line": 204,
-        "text": "사용해야 한다. 검사는 각 구성요소를 동일한 Core 스테이징으로 다시 빌드해 수행했다.",
+        "text": "선택 방지, 호스트 종료를 검사하며 iiGUI의 비공개 위젯 상태 헤더를 요구하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000037",
         "line": 205,
-        "text": "같은 버전 표기만으로 다른 Core 바이너리와의 ABI 호환을 보장하지 않는다.",
+        "text": "검사용 그리기 장치는 모의 객체이므로 실제 GPU나 앱 창 표시를 검증하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000043",
-        "line": 218,
+        "line": 227,
+        "text": "사용해야 한다. 검사는 각 구성요소를 동일한 Core 스테이징으로 다시 빌드해 수행했다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000043",
+        "line": 228,
+        "text": "같은 버전 표기만으로 다른 Core 바이너리와의 ABI 호환을 보장하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000049",
+        "line": 241,
         "text": "수명 해제를 검사했다. 실제 GPU 출력이나 모바일 사진 서비스 연동은 포함하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -476,12 +692,26 @@
         "target": "https://www.figma.com/design/PFMgQb3BVbrTbzPPsoWsRp/System?node-id=34-376",
         "kind": "external",
         "line": 5
+      },
+      {
+        "block_id": "b000029",
+        "label": "빌드와 대조 결과",
+        "target": "../build/qt-bridge-plugin-scope-evidence-20261216.json",
+        "kind": "relative",
+        "line": 134
+      },
+      {
+        "block_id": "b000029",
+        "label": "제품 정적 대조",
+        "target": "../../../Product/Society/build/ios-bridge-defaults-static-evidence-20261216.json",
+        "kind": "relative",
+        "line": 137
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

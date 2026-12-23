@@ -30,6 +30,11 @@ install(TARGETS iiPhotoLibraryPresentation EXPORT iiPhotoLibraryPresentationTarg
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} FRAMEWORK DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES PhotoViewModel.h PhotoPresentationC.h PresentationExport.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iiPhotoLibrary)
+# This component is installable on its own. Its exported target advertises the
+# module import directory, so that directory and header must accompany it even
+# when the root install script is not run.
+install(FILES "${PROJECT_SOURCE_DIR}/src/ModuleImports/iiPhotoLibrary"
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iisdk)
 if(BUILD_SHARED_LIBS AND NOT EMSCRIPTEN)
     install(FILES "${PROJECT_SOURCE_DIR}/src/python/iiphotolibrary_presentation.py"
         DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibraryPresentation/python)

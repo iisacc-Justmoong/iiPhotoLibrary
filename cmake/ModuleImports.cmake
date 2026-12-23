@@ -26,7 +26,10 @@ function(_iisdk_iiphotolibrary_module_imports)
             "$<INSTALL_INTERFACE:${_includedir}/iisdk>")
         target_compile_definitions("${_target}" INTERFACE "${_capability}=1")
     endforeach()
-    if(_publish)
+    # The presentation subdirectory can also be installed independently. Its
+    # own install script publishes the umbrella header when it is enabled;
+    # retain the root rule for configurations without that component.
+    if(_publish AND NOT TARGET iiPhotoLibraryPresentation)
         install(FILES "${_root}/iiPhotoLibrary" DESTINATION "${_includedir}/iisdk")
     endif()
 endfunction()

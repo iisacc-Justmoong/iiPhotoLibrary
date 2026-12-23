@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/DynamicLinking.md",
-    "sha256": "681c7afbaaa2034b1a3d128f441fc0857df3fb750eb9183075e1986afcbb99f6",
-    "bytes": 617,
-    "line_count": 9,
+    "sha256": "5cd601cec8c30c70f0e7c1754960c0cd40bf7d61ad30f26b7b5acd409f2ff26a",
+    "bytes": 2292,
+    "line_count": 35,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -58,6 +58,122 @@
       "start_line": 8,
       "end_line": 9,
       "raw": "앱은 선택한 구성 요소와 필요한 플랫폼 런타임을 포함한다. 테스트 프로그램의\n통과는 앱이나 기기의 사진 접근을 실행했다는 뜻이 아니다.\n"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "heading",
+      "start_line": 11,
+      "end_line": 11,
+      "raw": "## Windows 공유 라이브러리와 독립 프레젠테이션 설치\n",
+      "level": 2,
+      "title": "Windows 공유 라이브러리와 독립 프레젠테이션 설치"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "paragraph",
+      "start_line": 13,
+      "end_line": 17,
+      "raw": "Windows 공유 라이브러리의 공개 API에는 네이티브 보관함 팩터리, 보관함 앨범\n어댑터, 가져온 리소스 이름과 사진 ID 변환, 접근 상태 문자열을 포함한다.\n이 함수들은 DLL에서 명시적으로 내보내며, 외부 소비자가 헤더와 가져오기\n라이브러리를 통해 호출할 수 있어야 한다. 접근 상태는 `full`, `limited`,\n`notDetermined`, `denied`, `unsupported` 중 하나이다.\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 18,
+      "end_line": 18,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 19,
+      "end_line": 22,
+      "raw": "프레젠테이션 구성 요소를 별도로 설치할 때에도 내보낸 CMake 타깃이 가리키는\n모듈 진입 헤더를 함께 설치한다. 앨범만 빌드하는 구성은 루트 설치 규칙으로\n같은 헤더를 제공한다. 설치된 외부 소비자 시험과 프레젠테이션 단독 설치\n시험이 이 경계를 검사한다.\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "paragraph",
+      "start_line": 24,
+      "end_line": 28,
+      "raw": "2026-12-14에는 변경 후 Windows x86-64 교차 빌드에서 사진 서비스·프레젠테이션\n브리지와 독립 소비 프로그램의 링크가 통과했다. 소비 프로그램은 다섯 공개 함수를\nDLL에서 가져온다. Windows 프로그램은 실행하지 않았다. macOS에서는 호환되는\n웹서버·네트워크와 파일 제공 라이브러리를 명시한 전체 CTest 31개가 통과했다.\n실제 사진 보관함 접근이나 Windows 기기 동작을 검증한 결과는 아니다.\n"
+    },
+    {
+      "id": "b000014",
+      "kind": "blank",
+      "start_line": 29,
+      "end_line": 29,
+      "raw": "\n"
+    },
+    {
+      "id": "b000015",
+      "kind": "thematic_break",
+      "start_line": 30,
+      "end_line": 30,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000016",
+      "kind": "paragraph",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "수정: Codex (GPT-6) · 2026-12-14 16:03 KST · Windows 공개 함수와 독립 프레젠테이션 설치 계약 기록\n"
+    },
+    {
+      "id": "b000017",
+      "kind": "blank",
+      "start_line": 32,
+      "end_line": 32,
+      "raw": "\n"
+    },
+    {
+      "id": "b000018",
+      "kind": "heading",
+      "start_line": 33,
+      "end_line": 33,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000019",
+      "kind": "blank",
+      "start_line": 34,
+      "end_line": 34,
+      "raw": "\n"
+    },
+    {
+      "id": "b000020",
+      "kind": "list",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "- 변경: Codex | 2026-12-14T16:03:39+09:00 | Windows DLL 소비·프레젠테이션 단독 설치 수정과 검증 범위 기록.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-14T16:03:39+09:00 | Windows DLL 소비·프레젠테이션 단독 설치 수정과 검증 범위 기록.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -68,6 +184,22 @@
       "title": "동적 라이브러리 빌드",
       "anchor": "동적-라이브러리-빌드",
       "start_line": 1
+    },
+    {
+      "block_id": "b000007",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Windows 공유 라이브러리와 독립 프레젠테이션 설치",
+      "anchor": "windows-공유-라이브러리와-독립-프레젠테이션-설치",
+      "start_line": 11
+    },
+    {
+      "block_id": "b000018",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 33
     }
   ],
   "indexes": {

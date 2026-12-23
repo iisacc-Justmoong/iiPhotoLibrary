@@ -3,6 +3,18 @@ project(iiPhotoLibraryQtPresentationBridge VERSION 0.1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
 option(BUILD_SHARED_LIBS "Build the compatibility adapter as a shared library" OFF)
+# This standalone iOS archive is a library, so its consuming application owns
+# Qt plugin selection. Avoid loading unrelated plugin packages while resolving
+# transitive dependencies, but preserve explicit caller choices and do not
+# alter a parent project's plugin discovery when included as a subdirectory.
+if(PROJECT_IS_TOP_LEVEL AND CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT BUILD_SHARED_LIBS)
+    if(NOT DEFINED QT_SKIP_AUTO_PLUGIN_INCLUSION)
+        set(QT_SKIP_AUTO_PLUGIN_INCLUSION ON)
+    endif()
+    if(NOT DEFINED QT_SKIP_AUTO_QML_PLUGIN_INCLUSION)
+        set(QT_SKIP_AUTO_QML_PLUGIN_INCLUSION ON)
+    endif()
+endif()
 include(CTest)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -68,6 +80,9 @@ if(BUILD_TESTING)
     add_test(NAME iiPhotoLibrary.QtCompatibilityCTestSupport COMMAND iiPhotoLibraryQtCompatibilityCTestSupportTests)
     add_test(NAME iiPhotoLibrary.QtCompatibilityCTestContract COMMAND "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/../../../tests/test_ctest_qt_compatibility.py")
+    add_test(NAME iiPhotoLibrary.QtCompatibilityPluginScope COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../../tests/test_qt_bridge_plugin_scope.py" "${CMAKE_COMMAND}")
+    set_tests_properties(iiPhotoLibrary.QtCompatibilityPluginScope PROPERTIES TIMEOUT 120)
     if(APPLE)
         set_tests_properties(iiPhotoLibrary.QtPresentationBridge PROPERTIES ENVIRONMENT_MODIFICATION
             "DYLD_LIBRARY_PATH=unset:;DYLD_FALLBACK_LIBRARY_PATH=unset:;DYLD_FRAMEWORK_PATH=unset:;DYLD_FALLBACK_FRAMEWORK_PATH=unset:")

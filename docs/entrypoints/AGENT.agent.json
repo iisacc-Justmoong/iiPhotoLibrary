@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "AGENT.md",
-    "sha256": "460659a10008d08aa29bfb3878466e55e9c708c7f822f77985180d42e0720833",
-    "bytes": 1483,
-    "line_count": 19,
+    "sha256": "b20e4f7883c355ec4dddedf4fb23d621da674d4b4192053cc25ecb985bb96434",
+    "bytes": 1754,
+    "line_count": 26,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -142,6 +142,64 @@
       "start_line": 19,
       "end_line": 19,
       "raw": "<!-- workspace-docs:agent:end -->\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 20,
+      "end_line": 20,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "thematic_break",
+      "start_line": 21,
+      "end_line": 21,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000014",
+      "kind": "paragraph",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "작성: Codex (GPT-6) · 2026-12-14 16:03 KST · 기존 AGENTS.md 계약을 필수 에이전트 진입 문서로 복원\n"
+    },
+    {
+      "id": "b000015",
+      "kind": "blank",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "\n"
+    },
+    {
+      "id": "b000016",
+      "kind": "heading",
+      "start_line": 24,
+      "end_line": 24,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000017",
+      "kind": "blank",
+      "start_line": 25,
+      "end_line": 25,
+      "raw": "\n"
+    },
+    {
+      "id": "b000018",
+      "kind": "list",
+      "start_line": 26,
+      "end_line": 26,
+      "raw": "- 작성: Codex | 2026-12-14T16:03:39+09:00 | 기존 색인과 일치하는 에이전트 계약을 AGENT.md로 복원.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "작성: Codex | 2026-12-14T16:03:39+09:00 | 기존 색인과 일치하는 에이전트 계약을 AGENT.md로 복원.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -160,6 +218,14 @@
       "title": "문서 구조와 에이전트 탐색",
       "anchor": "문서-구조와-에이전트-탐색",
       "start_line": 4
+    },
+    {
+      "block_id": "b000016",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 24
     }
   ],
   "indexes": {
@@ -170,6 +236,13 @@
         "text": "- JSON의 규칙 후보는 검색용 어휘 일치 결과이다. 과거 기록·예제·실패 상태를 현재 지시나 검증 완료로 자동 해석하지 않는다.",
         "basis": "lexical_match",
         "context": "list"
+      },
+      {
+        "block_id": "b000014",
+        "line": 22,
+        "text": "작성: Codex (GPT-6) · 2026-12-14 16:03 KST · 기존 AGENTS.md 계약을 필수 에이전트 진입 문서로 복원",
+        "basis": "lexical_match",
+        "context": "paragraph"
       }
     ],
     "commands": [

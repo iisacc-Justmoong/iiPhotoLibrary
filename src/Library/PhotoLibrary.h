@@ -45,8 +45,17 @@ public:
     virtual QString import(const QJsonObject &record, const QStringList &resources, QString *error) = 0;
     virtual bool trash(const QString &identifier, QString *error) = 0;
 };
-std::shared_ptr<PhotoLibrary> nativePhotoLibrary();
-QString importedResourceName(const QString &id, int index, const QString &name);
-QString importedPhotoId(const QString &name);
-QString accessName(Access access);
+// Returns a caller-owned native adapter without requesting authorization or
+// scanning the user's library. Its I/O and authorization follow the contract
+// of PhotoLibrary above.
+IIPHOTOLIBRARY_EXPORT std::shared_ptr<PhotoLibrary> nativePhotoLibrary();
+// Constructs a portable imported-resource name; the supplied id and index are
+// carried into the name, and unsafe filename characters are replaced.
+IIPHOTOLIBRARY_EXPORT QString importedResourceName(const QString &id, int index, const QString &name);
+// Recovers an imported photo's 64-digit hexadecimal id, or an empty string
+// when the name is not a valid imported-resource name. No files are accessed.
+IIPHOTOLIBRARY_EXPORT QString importedPhotoId(const QString &name);
+// Returns the stable, untranslated access token used by the presentation
+// bridge. Unknown values produce "unsupported"; this call has no side effects.
+IIPHOTOLIBRARY_EXPORT QString accessName(Access access);
 }
