@@ -4,6 +4,8 @@
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QImageReader>
+#include <QCoreApplication>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QMimeDatabase>
 #include <QRegularExpression>
@@ -16,6 +18,21 @@
 
 namespace iiPhotoLibrary {
 namespace {
+
+// An iiGUI window does not initialize Qt's font database. Some Qt handlers
+// (notably SVG with text) abort in a core-only process. Probe the actual
+// device before size(), scaling or read(), then reuse this reader so a path
+// change or misleading suffix cannot select a different plugin.
+bool preparePreviewReader(QImageReader& reader) {
+    if (qobject_cast<QGuiApplication*>(QCoreApplication::instance())) return true;
+    reader.setDecideFormatFromContent(true);
+    const auto format=reader.format().toLower();
+    return format=="png" || format=="jpeg" || format=="jpg" || format=="gif" || format=="webp"
+        || format=="bmp" || format=="tif" || format=="tiff" || format=="tga" || format=="wbmp"
+        || format=="ico" || format=="icns" || format=="heic" || format=="heif" || format=="avif"
+        || format=="ppm" || format=="pgm" || format=="pbm" || format=="xbm" || format=="xpm";
+}
+
 bool hex(const QString &s) { static const QRegularExpression rx("\\A[a-f0-9]{64}\\z"); return rx.match(s).hasMatch(); }
 QString hash(const QByteArray &data) { return QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex()); }
 QByteArray json(const QJsonObject &o) { return QJsonDocument(o).toJson(QJsonDocument::Compact); }
@@ -662,8 +679,12 @@ bool PhotoStore::importLooseFiles() {
             {"resources", resources}, {"created", QFileInfo(path).birthTime().toUTC().toString(Qt::ISODateWithMs)}, {"deleted", false}};
         if (media == "photo" && !iiFileProvider::FileDevice::exists(previewPath(id))) {
             QImageReader reader(path); reader.setAutoTransform(true);
-            const auto size = reader.size(); if (size.isValid()) reader.setScaledSize(size.scaled(1024, 1024, Qt::KeepAspectRatio));
-            const auto image = reader.read(); const auto preview = previewPath(id);
+            // Decoding is optional. Always finish importing the original.
+            const auto size = preparePreviewReader(reader) ? reader.size() : QSize{};
+            const bool bounded = size.isValid() && qint64(size.width()) * size.height() <= 64ll * 1024 * 1024;
+            if (bounded) reader.setScaledSize(size.scaled(1024, 1024, Qt::KeepAspectRatio));
+            const auto image = bounded ? reader.read() : QImage{};
+            const auto preview = previewPath(id);
             iiFileProvider::SaveFile output(preview);
             if (!image.isNull() && !preview.isEmpty() && prepareParent(m_root, preview) && output.open(QIODevice::WriteOnly)
                 && image.save(&output, "JPEG", 85) && output.commit()) record["previewHash"] = hashResource(preview);

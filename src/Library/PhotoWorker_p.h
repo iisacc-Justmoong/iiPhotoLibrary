@@ -5,6 +5,7 @@
 #include <QMetaObject>
 #include <QObject>
 #include <QPromise>
+#include <atomic>
 #include <condition_variable>
 #include <deque>
 #include <exception>
@@ -27,10 +28,15 @@ public:
         auto gate = shared_from_this();
         QMetaObject::invokeMethod(owner_, [gate, callback = std::move(callback)]() mutable {
             { std::lock_guard guard(gate->mutex_); if (!gate->owner_) return; }
-            callback();
+            // A subscriber's exception belongs to this notification. The
+            // gate may already have been closed by the subscriber itself.
+            try { callback(); } catch (...) { ++gate->failed_; }
         }, Qt::QueuedConnection);
     }
+    // Accounting is independent of the receiver and safe after close().
+    [[nodiscard]] std::size_t failures() const noexcept { return failed_.load(); }
 private:
+    std::atomic_size_t failed_ = 0;
     std::mutex mutex_;
     QObject *owner_;
 };
@@ -38,61 +44,96 @@ private:
 // A store has one serial writer. During final shutdown only the active task
 // may outlive the owner; it holds its own store and callback gate by value.
 class PhotoWorker final {
+    // Rejected and retired jobs also own a reply. Completion and destruction
+    // of captures must be outside the mutex because either can run user code.
+    struct Task {
+        std::shared_ptr<QPromise<QJsonObject>> reply;
+        std::function<QJsonObject()> operation;
+    };
     struct State {
         std::mutex mutex;
         std::condition_variable changed, idle;
-        std::deque<std::function<void()>> tasks;
+        std::deque<Task> tasks;
+        std::thread::id writer;
         bool active = false, stopping = false;
     };
 public:
     PhotoWorker() : state_(std::make_shared<State>()), thread_([state = state_] { run(state); }) {}
     ~PhotoWorker() { shutdown(false); }
+
+    // One terminal reply per request, including admission after shutdown.
     QFuture<QJsonObject> submit(std::function<QJsonObject()> operation) {
-        auto promise = std::make_shared<QPromise<QJsonObject>>();
-        promise->start();
-        auto future = promise->future();
+        Task task{std::make_shared<QPromise<QJsonObject>>(), std::move(operation)};
+        task.reply->start();
+        auto future = task.reply->future();
         {
             std::lock_guard lock(state_->mutex);
-            if (state_->stopping) { promise->finish(); return future; }
-            state_->tasks.push_back([promise, operation = std::move(operation)] {
-                try { promise->addResult(operation()); }
-                catch (const std::exception &error) {
-                    promise->addResult(QJsonObject{{"ok", false}, {"error", QString::fromUtf8(error.what())}});
-                } catch (...) {
-                    promise->addResult(QJsonObject{{"ok", false}, {"error", QStringLiteral("photo_worker_failed")}});
-                }
-                promise->finish();
-            });
+            if (!state_->stopping) {
+                state_->tasks.push_back(std::move(task));
+                state_->changed.notify_one();
+                return future;
+            }
         }
-        state_->changed.notify_one();
+        complete(std::move(task), false);
         return future;
     }
+    // The current writer cannot wait for its own completion.
     void waitForDone() {
         std::unique_lock lock(state_->mutex);
+        if (state_->writer == std::this_thread::get_id()) return;
         state_->idle.wait(lock, [state = state_] { return !state->active && state->tasks.empty(); });
     }
+    // The owner serializes retirement. A detached writer retains State but
+    // has no pointer back to this object or to the retired controller.
     void shutdown(bool detachActive) {
         if (!thread_.joinable()) return;
+        std::deque<Task> abandoned;
         {
             std::lock_guard lock(state_->mutex);
             state_->stopping = true;
-            if (detachActive) state_->tasks.clear();
+            if (detachActive) abandoned.swap(state_->tasks);
         }
         state_->changed.notify_one();
-        if (detachActive) thread_.detach(); else thread_.join();
+        if (detachActive || thread_.get_id() == std::this_thread::get_id()) thread_.detach();
+        else thread_.join();
+        for (auto &task : abandoned) complete(std::move(task), false);
     }
 private:
+    // Convert provider failures to a local reply. On a broken promise or a
+    // throwing continuation its destructor retires the future without a value.
+    static void complete(Task task, bool accepted) noexcept {
+        try {
+            QJsonObject result;
+            try {
+                if (accepted) result = task.operation();
+                else result = {{"ok", false}, {"error", QStringLiteral("photo_worker_stopped")}};
+            } catch (const std::exception &error) {
+                result = {{"ok", false}, {"error", QString::fromUtf8(error.what())}};
+            } catch (...) {
+                result = {{"ok", false}, {"error", QStringLiteral("photo_worker_failed")}};
+            }
+            task.reply->addResult(std::move(result));
+            task.reply->finish();
+        } catch (...) { /* The controller handles a failed or empty promise. */ }
+    }
+
+    // The queue holds no active task while callbacks are running. Release
+    // its captures before idle publication so waiters can safely reopen files.
     static void run(const std::shared_ptr<State> &state) {
         std::unique_lock lock(state->mutex);
+        state->writer = std::this_thread::get_id();
         for (;;) {
             state->changed.wait(lock, [&] { return state->stopping || !state->tasks.empty(); });
             if (state->tasks.empty() && state->stopping) break;
             auto task = std::move(state->tasks.front());
             state->tasks.pop_front(); state->active = true;
-            lock.unlock(); task(); lock.lock();
+            lock.unlock();
+            complete(std::move(task), true);
+            lock.lock();
             state->active = false;
             state->idle.notify_all();
         }
+        state->writer = {};
         state->idle.notify_all();
     }
     std::shared_ptr<State> state_;

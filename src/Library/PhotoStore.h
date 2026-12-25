@@ -39,7 +39,12 @@ public:
     QString errorString() const { return m_error; }
     QString containerId() const;
     void requestCancellation() { m_cancelled = true; }
-    void cancel() { requestCancellation(); m_library->cancel(); }
+    // Cancellation is irrevocable locally even if a platform adapter throws.
+    // This path is also used by owner destruction and may not unwind.
+    void cancel() noexcept {
+        requestCancellation();
+        try { if (m_library) m_library->cancel(); } catch (...) { /* Already retired locally. */ }
+    }
     bool cancelled() const { return m_cancelled; }
     void releaseExports();
     static bool validRecord(const QJsonObject &record);

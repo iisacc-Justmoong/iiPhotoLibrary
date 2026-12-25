@@ -62,7 +62,10 @@ PhotoViewModel::~PhotoViewModel(){
     lifetime_->owner=nullptr;
     // Ports are declared before the data they access, so close them explicitly
     // before C++ starts destroying members in reverse declaration order.
-    const auto retire=[](const auto& port){if(!port.close())std::terminate();};
+    // An observer can release the view model inside its own request. The
+    // request holds the handler alive and checks PhotoLifetime after each
+    // notification. Close admission now and let that last request unwind.
+    const auto retire=[](const auto& port){if(!port.close())port.request_close();};
     retire(update);retire(updateFlags);retire(change);retire(splice);retire(reorder);
     for(auto& [id,row]:byId_)row->active_=false;
 }

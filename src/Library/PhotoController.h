@@ -47,8 +47,14 @@ public:
     void receive(const QString &request, const QJsonObject &reply);
     QVariantList entries() const { return m_entries; }
     QAbstractItemModel *galleryModel() { return &m_galleryModel; }
-    QString libraryName() const { return m_library->name(); }
-    QString access() const { return accessName(m_library->access()); }
+    // A temporarily inaccessible system provider cannot grant access or
+    // unwind through a property binding. A later read probes it again.
+    QString libraryName() const {
+        try { return m_library->name(); } catch (...) { return {}; }
+    }
+    QString access() const {
+        try { return accessName(m_library->access()); } catch (...) { return accessName(Access::Unsupported); }
+    }
     QString status() const { return m_status; }
     bool busy() const { return m_authorizing || m_refreshing || m_cycle; }
     bool active() const { return bool(m_store); }

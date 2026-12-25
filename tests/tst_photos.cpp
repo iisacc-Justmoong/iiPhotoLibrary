@@ -1,5 +1,7 @@
 #include <iiPhotoLibrary/PhotoStore.h>
 #include <iiPhotoLibrary/PhotoController.h>
+#include "../src/Library/PhotoWorker_p.h"
+#include <stdexcept>
 #include <QFile>
 #include <QDir>
 #include <QDirIterator>
@@ -53,13 +55,21 @@ public:
     std::atomic_bool cancelled{false};
     Access permission = Access::Full;
     int authorizations = 0;
+    bool failAuthorization = false, failCancellation = false;
     std::function<void()> authorizationFinished;
     std::function<void(const QString &)> beforeExport;
     explicit Library(const QString &path) : directory(path) { snapshot.complete = true; }
     QString name() const override { return "Test Photos"; }
     Access access() const override { return permission; }
-    void authorize(std::function<void()> done) override { ++authorizations; authorizationFinished = std::move(done); }
-    void cancel() override { cancelled = true; }
+    void authorize(std::function<void()> done) override {
+        ++authorizations;
+        if (failAuthorization) throw 41;
+        authorizationFinished = std::move(done);
+    }
+    void cancel() override {
+        cancelled = true;
+        if (failCancellation) throw std::runtime_error("photo cancel");
+    }
     Snapshot scan(QString *) override { ++scans; auto result = snapshot; result.complete = permission == Access::Full; return result; }
     bool preview(const QString &id, const QString &path, QString *) override {
         ++previews; previewOrder.append(id);
@@ -129,6 +139,59 @@ struct Fixture {
 }
 class PhotosTest : public QObject {
 public:
+    // A rejected request has a terminal result, and a bad notification
+    // cannot strand the next one on the same Qt owner.
+    void workerAndEventFailuresStayLocal() {
+        iiPhotoLibrary::detail::PhotoWorker worker;
+        const auto failed = worker.submit([]() -> QJsonObject { throw 73; });
+        const auto healthy = worker.submit([] { return QJsonObject{{"ok", true}}; });
+        worker.waitForDone();
+        CTEST_CHECK(!failed.result().value("ok").toBool());
+        CTEST_CHECK(healthy.result().value("ok").toBool());
+        worker.shutdown(false);
+        const auto rejected = worker.submit([] { return QJsonObject{{"ok", true}}; });
+        CTEST_CHECK(rejected.isFinished() && rejected.isResultReadyAt(0));
+        CTEST_CHECK(!rejected.result().value("ok").toBool());
+
+        QObject owner;
+        auto gate = std::make_shared<iiPhotoLibrary::detail::CallbackGate>(&owner);
+        int received = 0;
+        gate->post([] { throw std::runtime_error("preview failed"); });
+        gate->post([&] { ++received; });
+        QCoreApplication::sendPostedEvents(&owner);
+        CTEST_COMPARE(received, 1);
+        CTEST_COMPARE(gate->failures(), std::size_t(1));
+        gate->post([&] { ++received; });
+        gate->close();
+        QCoreApplication::sendPostedEvents(&owner);
+        CTEST_COMPARE(received, 1);
+    }
+
+    // Authorization is an injected provider operation. Failing before it
+    // accepts the callback must leave a retryable, idle session.
+    void libraryFailureAllowsAnotherConnection() {
+        Fixture f;
+        f.library->permission = Access::NotDetermined;
+        PhotoController controller({}, nullptr, f.library);
+        controller.setApplicationActive(false);
+        controller.configure(f.temporary.path() + "/drive.societycontainer", true);
+        CTEST_WAIT_VERIFY(!controller.busy(), 10000);
+        f.library->failAuthorization = true;
+        controller.connectLibrary();
+        CTEST_CHECK(!controller.busy());
+        CTEST_CHECK(!controller.status().isEmpty());
+        f.library->failAuthorization = false;
+        controller.connectLibrary();
+        CTEST_COMPARE(f.library->authorizations, 2);
+        CTEST_CHECK(f.library->authorizationFinished);
+        f.library->permission = Access::Denied;
+        std::exchange(f.library->authorizationFinished, {})();
+        CTEST_WAIT_VERIFY(!controller.busy(), 10000);
+        f.library->failCancellation = true;
+        controller.configure({}, false);
+        CTEST_CHECK(f.library->cancelled && !controller.active());
+    }
+
     void finalShutdownDoesNotWaitForABlockedPhotoOperation() {
         Fixture f;
         f.library->add("slow.jpg", "fixture original");
@@ -1096,6 +1159,26 @@ public:
     }
 };
 int main(int argc, char **argv) {
+    if (argc==2 && qstrcmp(argv[1],"--core-only")==0) {
+        // Metadata and original storage must be independent of Qt rendering.
+        QCoreApplication app(argc,argv);
+        Fixture fixture;
+        QFile svg(fixture.photos()+"/drawing.svg");
+        if (!svg.open(QIODevice::WriteOnly) || svg.write(R"(<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16"><rect width="20" height="12" fill="red"/></svg>)")<=0) return 1;
+        svg.close();
+        const auto digest=PhotoStore::digestFile(svg.fileName());
+        if (!fixture.store->refresh() || fixture.store->catalog().size()!=1) return 2;
+        const auto id=fixture.store->catalog().first().toObject().value("id").toString();
+        if (QFileInfo::exists(fixture.store->previewPath(id)) || PhotoStore::digestFile(svg.fileName())!=digest) return 3;
+        QImage png(4,4,QImage::Format_RGB32);
+        png.fill(Qt::blue);
+        if (!png.save(fixture.photos()+"/blue.png") || !fixture.store->refresh()) return 4;
+        for (const auto& entry:fixture.store->catalog()) {
+            const auto key=entry.toObject().value("id").toString();
+            if (key!=id && QFileInfo::exists(fixture.store->previewPath(key))) return 0;
+        }
+        return 5;
+    }
 #ifdef IIPHOTOLIBRARY_TEST_LEGACY_QML
     lvrs::AppBootstrapOptions options;
     options.applicationName = "iiPhotoLibraryTests"; options.quickStyleName = "Basic";
@@ -1109,6 +1192,8 @@ int main(int argc, char **argv) {
 #endif
     PhotosTest test;
     photo_test::CTestRunner runner(argc, argv);
+    runner.run("workerAndEventFailuresStayLocal", [&] { photo_test::ScopedDeferredDeletes cleanup; test.workerAndEventFailuresStayLocal(); });
+    runner.run("libraryFailureAllowsAnotherConnection", [&] { photo_test::ScopedDeferredDeletes cleanup; test.libraryFailureAllowsAnotherConnection(); });
     runner.run("finalShutdownDoesNotWaitForABlockedPhotoOperation", [&] { photo_test::ScopedDeferredDeletes cleanup; test.finalShutdownDoesNotWaitForABlockedPhotoOperation(); });
     runner.run("fixtureRootIsProjectResources", [&] { photo_test::ScopedDeferredDeletes cleanup; test.fixtureRootIsProjectResources(); });
     runner.run("defaultRefreshIgnoresUnselectedNativePhotosAndPreservesContainerFiles", [&] { photo_test::ScopedDeferredDeletes cleanup; test.defaultRefreshIgnoresUnselectedNativePhotosAndPreservesContainerFiles(); });

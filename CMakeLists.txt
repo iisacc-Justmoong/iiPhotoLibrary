@@ -272,6 +272,7 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     target_compile_definitions(iiPhotoLibraryTests PRIVATE
         IIPHOTOLIBRARY_TEST_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/resources")
     add_test(NAME iiPhotoLibrary.Photos COMMAND iiPhotoLibraryTests)
+    add_test(NAME iiPhotoLibrary.CorePreview COMMAND iiPhotoLibraryTests --core-only)
     set_tests_properties(iiPhotoLibrary.Photos PROPERTIES TIMEOUT 180
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QML_DISABLE_DISK_CACHE=1")
     if(WIN32)

@@ -114,6 +114,14 @@ int main() {
         row->copy();
     }
     {
+        // Destruction during a query is a nonblocking removal. The active
+        // observer and query port must unwind before their captures disappear.
+        auto dying=std::make_unique<PhotoViewModel>();
+        auto observer=dying->active.observe([&](const auto&,auto){dying.reset();});
+        const auto result=dying->updateFlags.send({.active=true});
+        CHECK(!dying && result && !*result);
+    }
+    {
         PhotoViewModel previews;
         std::vector<std::string> invalidations;
         PhotoActions actions;

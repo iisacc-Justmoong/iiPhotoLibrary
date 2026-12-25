@@ -12,6 +12,15 @@
 
 namespace iiPhotoLibrary {
 namespace {
+// A future can finish without a value after cancellation or provider failure.
+// Resolve both a local operation and a retried peer ticket to a terminal error.
+QJsonObject photoReply(const QFuture<QJsonObject> &future) {
+    try {
+        if (!future.isCanceled() && future.isResultReadyAt(0)) return future.result();
+    } catch (...) { /* Failed delivery has no usable result. */ }
+    return {{"ok", false}, {"error", QStringLiteral("photo_operation_failed")}};
+}
+
 QString galleryIdentity(const QVariant &value) {
     const auto row = value.toMap();
     const auto key = row.value("galleryKey").toString();
@@ -130,7 +139,14 @@ void PhotoController::shutdownAsync() {
         store->requestCancellation();
         // A platform provider may take an unbounded time to cancel its own
         // request. The store remains alive until that call has returned.
-        std::thread([store] { try { store->cancel(); } catch (...) {} }).detach();
+        std::thread cancellation;
+        try {
+            cancellation = std::thread([store] { store->cancel(); });
+            cancellation.detach();
+        } catch (...) {
+            // Local cancellation was recorded before starting the helper.
+            if (cancellation.joinable()) cancellation.join();
+        }
     }
     if (m_worker) m_worker->shutdown(true);
 }
@@ -176,17 +192,22 @@ void PhotoController::configure(const QString &container, bool enabled, const QS
 }
 void PhotoController::work(std::function<QJsonObject(PhotoStore &)> operation, Completion done) {
     if (!m_store) { done({{"ok", false}, {"error", "photo_session_unavailable"}}); return; }
-    if (!m_worker) m_worker = std::make_unique<detail::PhotoWorker>();
     const auto store = m_store; const auto generation = m_generation;
+    QFuture<QJsonObject> future;
+    try {
+        if (!m_worker) m_worker = std::make_unique<detail::PhotoWorker>();
+        future = m_worker->submit([store, operation = std::move(operation)] { return operation(*store); });
+    } catch (...) {
+        done({{"ok", false}, {"error", "photo_worker_unavailable"}});
+        return;
+    }
     auto *watcher = new QFutureWatcher<QJsonObject>(this);
     connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher, generation, done = std::move(done)] {
-        if (generation != m_generation || m_retired || watcher->future().resultCount() == 0) {
-            watcher->deleteLater(); return;
-        }
-        const auto result = watcher->result(); watcher->deleteLater();
-        done(result);
+        watcher->deleteLater();
+        if (generation != m_generation || m_retired) return;
+        done(photoReply(watcher->future()));
     });
-    watcher->setFuture(m_worker->submit([store, operation = std::move(operation)] { return operation(*store); }));
+    watcher->setFuture(future);
 }
 void PhotoController::setApplicationActive(bool active) {
     if (m_retired) return;
@@ -196,23 +217,38 @@ void PhotoController::setApplicationActive(bool active) {
 }
 void PhotoController::connectLibrary() {
     if (!m_store || busy()) return;
-    if (m_library->access() == Access::Full || m_library->access() == Access::Limited) {
+    Access permission;
+    try { permission = m_library->access(); }
+    catch (...) {
+        m_status = tr("Could not check photo library access.");
+        emit changed(); return;
+    }
+    if (permission == Access::Full || permission == Access::Limited) {
         m_importLibraryRequested = true; refresh(); return;
     }
     m_authorizing = true; emit changed();
-    qInfo() << "iiPhotoLibrary: requesting library access; current access:" << access();
-    const auto library = m_library;
     const auto generation = m_generation;
     const auto gate = m_callbacks; auto *owner = this;
-    library->authorize([gate, owner, library, generation] {
-        gate->post([owner, library, generation] {
-            if (owner->m_generation != generation) return;
-            owner->m_authorizing = false;
-            owner->m_importLibraryRequested = true;
-            emit owner->changed();
-            owner->refresh();
+    // A provider may call back synchronously, call twice or throw after
+    // accepting the callback. Only the first outcome owns this request.
+    const auto claimed = std::make_shared<std::atomic_bool>(false);
+    try {
+        m_library->authorize([gate, owner, generation, claimed] {
+            if (claimed->exchange(true)) return;
+            gate->post([owner, generation] {
+                if (owner->m_generation != generation) return;
+                owner->m_authorizing = false;
+                owner->m_importLibraryRequested = true;
+                emit owner->changed();
+                owner->refresh();
+            });
         });
-    });
+    } catch (...) {
+        if (claimed->exchange(true) || generation != m_generation) return;
+        m_authorizing = false;
+        m_status = tr("Could not request photo library access.");
+        emit changed();
+    }
 }
 void PhotoController::prioritizeVisible(const QStringList &keys) {
     if (m_store) m_store->prioritize(keys);
@@ -388,7 +424,7 @@ QJsonObject PhotoController::handle(const QString &peer, const QJsonObject &pack
     if (m_jobs.contains(key)) {
         const auto &job = m_jobs[key];
         if (job.payload != bytes) return denied("photo_ticket_reused");
-        return job.future.isFinished() ? job.future.result() : QJsonObject{{"ok", true}, {"pending", true}};
+        return job.future.isFinished() ? photoReply(job.future) : QJsonObject{{"ok", true}, {"pending", true}};
     }
     if (m_jobs.size() >= 64) {
         auto oldest = m_jobs.end();
@@ -400,8 +436,10 @@ QJsonObject PhotoController::handle(const QString &peer, const QJsonObject &pack
         m_jobs.erase(oldest);
     }
     const auto store = m_store;
-    if (!m_worker) m_worker = std::make_unique<detail::PhotoWorker>();
-    m_jobs.insert(key, {m_worker->submit([store, packet] { return store->command(packet); }), bytes, now});
+    try {
+        if (!m_worker) m_worker = std::make_unique<detail::PhotoWorker>();
+        m_jobs.insert(key, {m_worker->submit([store, packet] { return store->command(packet); }), bytes, now});
+    } catch (...) { return denied("photo_worker_unavailable"); }
     return {{"ok", true}, {"pending", true}};
 }
 void PhotoController::local(const QJsonObject &command, Completion done) {
@@ -418,7 +456,8 @@ void PhotoController::remote(QJsonObject command, Completion done) {
 void PhotoController::sendPacket() {
     if (!m_cycle || !m_reply || !m_hosts.contains(m_host)) { finishCycle(); return; }
     if (m_requestAge.elapsed() > 15 * 60 * 1000) { finishCycle(tr("The photo original is still downloading from its cloud library.")); return; }
-    m_request = m_send(m_host, m_packet);
+    try { m_request = m_send(m_host, m_packet); }
+    catch (...) { finishCycle(tr("Could not send the photo request.")); return; }
     if (m_request.isEmpty()) finishCycle(tr("Waiting for a connected Society host.")); else m_timeout.start();
 }
 void PhotoController::receive(const QString &id, const QJsonObject &reply) {
