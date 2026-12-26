@@ -30,8 +30,14 @@ public:
             { std::lock_guard guard(gate->mutex_); if (!gate->owner_) return; }
             // A subscriber's exception belongs to this notification. The
             // gate may already have been closed by the subscriber itself.
-            try { callback(); } catch (...) { ++gate->failed_; }
+            gate->observe(callback);
         }, Qt::QueuedConnection);
+    }
+    // The caller holds a strong gate reference across direct delivery.
+    // No gate lock may be held while a receiver can destroy its owner.
+    template<class F> bool observe(F &&callback) noexcept {
+        try { std::forward<F>(callback)(); return true; }
+        catch (...) { ++failed_; return false; }
     }
     // Accounting is independent of the receiver and safe after close().
     [[nodiscard]] std::size_t failures() const noexcept { return failed_.load(); }

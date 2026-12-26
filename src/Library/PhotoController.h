@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <QVariantList>
+#include <cstddef>
 
 namespace iiPhotoLibrary {
 namespace detail { class PhotoWorker; class CallbackGate; }
@@ -50,11 +51,15 @@ public:
     // A temporarily inaccessible system provider cannot grant access or
     // unwind through a property binding. A later read probes it again.
     QString libraryName() const {
-        try { return m_library->name(); } catch (...) { return {}; }
+        const auto library = m_library;
+        try { return library->name(); } catch (...) { return {}; }
     }
     QString access() const {
-        try { return accessName(m_library->access()); } catch (...) { return accessName(Access::Unsupported); }
+        const auto library = m_library;
+        try { return accessName(library->access()); } catch (...) { return accessName(Access::Unsupported); }
     }
+    // Counts failed callback deliveries on this controller, across sessions.
+    std::size_t callbackFailureCount() const noexcept;
     QString status() const { return m_status; }
     bool busy() const { return m_authorizing || m_refreshing || m_cycle; }
     bool active() const { return bool(m_store); }
@@ -77,13 +82,18 @@ signals:
     void contentsChanged();
     void progress(const QString &path, qint64 done, qint64 total);
 private:
+    // The boolean permits continued owner-thread access only if delivery
+    // left the same controller and container alive.
+    template<class F> bool notifyObservers(F &&publish);
+    bool notifyChanged();
+    void completeWork(Completion done, const QJsonObject &result);
     void usePhoto(const QString &id, const QString &action);
     struct Job { QFuture<QJsonObject> future; QByteArray payload; qint64 created = 0; };
     void work(std::function<QJsonObject(PhotoStore &)> operation, Completion done);
     void local(const QJsonObject &command, Completion done);
     void remote(QJsonObject command, Completion done);
     void sendPacket();
-    void updateEntries(const QJsonArray &records);
+    bool updateEntries(const QJsonArray &records);
     void updateGallery(const QJsonArray &rows, bool reset);
     void startCycle();
     void nextPhoto();

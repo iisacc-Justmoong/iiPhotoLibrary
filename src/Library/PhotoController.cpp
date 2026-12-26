@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QFutureWatcher>
 #include <QJsonDocument>
+#include <QPointer>
 #include <QUuid>
 #include <algorithm>
 #include <utility>
@@ -105,8 +106,27 @@ QJsonObject photoSnapshot(PhotoStore &store, bool ok) {
     return {{"ok", ok}, {"error", store.errorString()}, {"records", records}, {"previews", previews}, {"gallery", store.gallery()}};
 }
 }
+// Synchronous subscribers can throw, replace the drive or destroy the
+// controller. An exception alone does not cancel the underlying operation.
+template<class F> bool PhotoController::notifyObservers(F &&publish) {
+    const QPointer<PhotoController> owner(this);
+    const auto generation = m_generation;
+    const auto gate = m_callbacks;
+    gate->observe(std::forward<F>(publish));
+    return owner && !owner->m_retired && owner->m_generation == generation;
+}
+bool PhotoController::notifyChanged() {
+    return notifyObservers([this] { emit changed(); });
+}
+std::size_t PhotoController::callbackFailureCount() const noexcept { return m_callbacks->failures(); }
+
 PhotoController::PhotoController(Sender sender, QObject *parent, std::shared_ptr<PhotoLibrary> library)
-    : QObject(parent), m_galleryModel(this), m_send(std::move(sender)), m_library(library ? library : nativePhotoLibrary()),
+    : QObject(parent), m_galleryModel(this),
+      // Retaining a sender for one call must preserve mutable transport
+      // state without changing the layout of the public controller.
+      m_send([transport = std::make_shared<Sender>(std::move(sender))](const QString &host, const QJsonObject &packet) {
+          return *transport ? (*transport)(host, packet) : QString{};
+      }), m_library(library ? library : nativePhotoLibrary()),
       m_callbacks(std::make_shared<detail::CallbackGate>(this)), m_customLibrary(bool(library)) {
     m_galleryTimer.setSingleShot(true); m_galleryTimer.setInterval(32);
     connect(&m_galleryTimer, &QTimer::timeout, this, [this] { updateEntries(m_records); });
@@ -160,15 +180,23 @@ void PhotoController::configure(const QString &container, bool enabled, const QS
         if (m_cycle && !m_hosts.contains(m_host)) finishCycle({}, false);
         return;
     }
-    ++m_generation; finishCycle({}, false); m_timer.stop(); m_jobs.clear();
+    const QPointer<PhotoController> guard(this);
+    const auto session = ++m_generation;
+    finishCycle({}, false);
+    if (!guard || guard->m_generation != session) return;
+    m_timer.stop(); m_jobs.clear();
     m_authorizing = false; m_importLibraryRequested = false;
-    if (m_store) { m_store->cancel(); if (!m_customLibrary) m_library = nativePhotoLibrary(); }
+    if (const auto store = m_store) {
+        store->cancel();
+        if (!guard || guard->m_generation != session) return;
+        if (!m_customLibrary) m_library = nativePhotoLibrary();
+    }
     m_store.reset();
     m_container = container; m_identifier = identifier; m_refreshing = false;
     m_requestedOriginal.clear(); m_openAfterDownload.clear(); m_afterDownloadAction.clear();
     m_galleryTimer.stop(); m_galleryRows.clear();
-    updateEntries({});
-    if (identifier.isEmpty()) { emit changed(); return; }
+    if (!updateEntries({})) return;
+    if (identifier.isEmpty()) { notifyChanged(); return; }
     m_store = std::make_shared<PhotoStore>(container, m_library);
     m_refreshing = true;
     const auto gate = m_callbacks; auto *owner = this; const auto generation = m_generation;
@@ -182,30 +210,43 @@ void PhotoController::configure(const QString &container, bool enabled, const QS
         return photoSnapshot(store, ok);
     }, [this](const auto &result) {
         m_refreshing = false;
-        if (!result.value("ok").toBool()) { m_status = result.value("error").toString(); emit changed(); return; }
+        if (!result.value("ok").toBool()) { m_status = result.value("error").toString(); notifyChanged(); return; }
         updateGallery(result.value("gallery").toArray(), true);
         m_previewStamps = result.value("previews").toObject();
-        updateEntries(result.value("records").toArray());
+        if (!updateEntries(result.value("records").toArray())) return;
         m_timer.start(); refresh();
     });
-    emit changed();
+    if (guard && guard->m_generation == session) notifyChanged();
+}
+// A completion owns its callable even when a receiver deletes its watcher.
+// Unexpected adapter failures end only the still-current operation.
+void PhotoController::completeWork(Completion done, const QJsonObject &result) {
+    const QPointer<PhotoController> owner(this);
+    const auto generation = m_generation, cycle = m_cycleGeneration;
+    const auto gate = m_callbacks;
+    if (gate->observe([&] { done(result); })) return;
+    if (!owner || generation != owner->m_generation || cycle != owner->m_cycleGeneration) return;
+    m_refreshing = false;
+    m_status = tr("Could not complete the photo operation.");
+    if (m_cycle) finishCycle(m_status);
+    else notifyChanged();
 }
 void PhotoController::work(std::function<QJsonObject(PhotoStore &)> operation, Completion done) {
-    if (!m_store) { done({{"ok", false}, {"error", "photo_session_unavailable"}}); return; }
+    if (!m_store) { completeWork(std::move(done), {{"ok", false}, {"error", "photo_session_unavailable"}}); return; }
     const auto store = m_store; const auto generation = m_generation;
     QFuture<QJsonObject> future;
     try {
         if (!m_worker) m_worker = std::make_unique<detail::PhotoWorker>();
         future = m_worker->submit([store, operation = std::move(operation)] { return operation(*store); });
     } catch (...) {
-        done({{"ok", false}, {"error", "photo_worker_unavailable"}});
+        completeWork(std::move(done), {{"ok", false}, {"error", "photo_worker_unavailable"}});
         return;
     }
     auto *watcher = new QFutureWatcher<QJsonObject>(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher, generation, done = std::move(done)] {
+    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher, generation, done = std::move(done)]() mutable {
         watcher->deleteLater();
         if (generation != m_generation || m_retired) return;
-        done(photoReply(watcher->future()));
+        completeWork(std::move(done), photoReply(watcher->future()));
     });
     watcher->setFuture(future);
 }
@@ -217,37 +258,41 @@ void PhotoController::setApplicationActive(bool active) {
 }
 void PhotoController::connectLibrary() {
     if (!m_store || busy()) return;
+    const QPointer<PhotoController> guard(this);
+    const auto generation = m_generation;
+    const auto library = m_library;
     Access permission;
-    try { permission = m_library->access(); }
+    try { permission = library->access(); }
     catch (...) {
+        if (!guard || guard->m_generation != generation) return;
         m_status = tr("Could not check photo library access.");
-        emit changed(); return;
+        notifyChanged(); return;
     }
+    if (!guard || guard->m_generation != generation) return;
     if (permission == Access::Full || permission == Access::Limited) {
         m_importLibraryRequested = true; refresh(); return;
     }
-    m_authorizing = true; emit changed();
-    const auto generation = m_generation;
+    m_authorizing = true;
+    if (!notifyChanged()) return;
     const auto gate = m_callbacks; auto *owner = this;
     // A provider may call back synchronously, call twice or throw after
     // accepting the callback. Only the first outcome owns this request.
     const auto claimed = std::make_shared<std::atomic_bool>(false);
     try {
-        m_library->authorize([gate, owner, generation, claimed] {
+        library->authorize([gate, owner, generation, claimed] {
             if (claimed->exchange(true)) return;
             gate->post([owner, generation] {
                 if (owner->m_generation != generation) return;
                 owner->m_authorizing = false;
                 owner->m_importLibraryRequested = true;
-                emit owner->changed();
-                owner->refresh();
+                if (owner->notifyChanged()) owner->refresh();
             });
         });
     } catch (...) {
-        if (claimed->exchange(true) || generation != m_generation) return;
+        if (claimed->exchange(true) || !guard || generation != guard->m_generation) return;
         m_authorizing = false;
         m_status = tr("Could not request photo library access.");
-        emit changed();
+        notifyChanged();
     }
 }
 void PhotoController::prioritizeVisible(const QStringList &keys) {
@@ -261,7 +306,7 @@ void PhotoController::updateGallery(const QJsonArray &rows, bool reset) {
     }
     if (!m_galleryTimer.isActive()) m_galleryTimer.start();
 }
-void PhotoController::updateEntries(const QJsonArray &records) {
+bool PhotoController::updateEntries(const QJsonArray &records) {
     m_records = records; QVariantList entries;
     QHash<QString, QVariantMap> rows;
     for (const auto &row : m_galleryRows) rows[row.value("id").toString()] = row.toVariantMap();
@@ -287,12 +332,17 @@ void PhotoController::updateEntries(const QJsonArray &records) {
         return left.value("created") == right.value("created") ? left.value("galleryKey").toString() < right.value("galleryKey").toString()
             : left.value("created").toString() < right.value("created").toString();
     });
-    if (m_entries != entries) { emit entriesAboutToChange(); m_entries = entries; m_galleryModel.replace(entries); emit entriesChanged(); }
+    if (m_entries == entries) return true;
+    if (!notifyObservers([this] { emit entriesAboutToChange(); })) return false;
+    m_entries = entries;
+    if (!notifyObservers([&] { m_galleryModel.replace(entries); })) return false;
+    return notifyObservers([this] { emit entriesChanged(); });
 }
 void PhotoController::refresh() {
     if (!m_store || busy()) return;
     const bool includeLibrary = std::exchange(m_importLibraryRequested, false);
-    m_refreshing = true; m_status = tr("Updating photos and videos…"); emit changed();
+    m_refreshing = true; m_status = tr("Updating photos and videos…");
+    if (!notifyChanged()) return;
     const auto gate = m_callbacks; auto *owner = this; const auto generation = m_generation;
     work([gate, owner, generation, includeLibrary](PhotoStore &store) {
         QElapsedTimer published;
@@ -316,7 +366,9 @@ void PhotoController::refresh() {
                 const auto resources = record.value("resources").toArray();
                 for (int i = 0; i < resources.size(); ++i) {
                     const auto bytes = resources[i].toObject().value("size").toString().toLongLong();
-                    emit owner->progress("Photos/index/" + record.value("id").toString() + '/' + QString::number(i), bytes, bytes);
+                    if (!owner->notifyObservers([&] {
+                        emit owner->progress("Photos/index/" + record.value("id").toString() + '/' + QString::number(i), bytes, bytes);
+                    })) return;
                 }
                 if (!records.isEmpty()) {
                     auto merged = owner->m_records;
@@ -327,9 +379,9 @@ void PhotoController::refresh() {
                         if (index == merged.size()) merged.append(value); else merged[index] = value;
                         owner->m_previewStamps[id] = previews.value(id);
                     }
-                    owner->updateEntries(merged);
+                    if (!owner->updateEntries(merged)) return;
                     owner->m_status = tr("Updating photos and videos… %1 available").arg(owner->m_entries.size());
-                    emit owner->changed(); emit owner->contentsChanged();
+                    if (owner->notifyChanged()) owner->notifyObservers([owner] { emit owner->contentsChanged(); });
                 }
             });
         }, [gate, owner, generation](const QJsonArray &rows, bool reset) {
@@ -341,24 +393,29 @@ void PhotoController::refresh() {
     }, [this](const auto &result) {
         m_refreshing = false;
         const auto records = result.value("records").toArray();
-        qInfo() << "iiPhotoLibrary: scan finished; access:" << access() << "records:" << records.size() << "ok:" << result.value("ok").toBool(); const bool changed = records != m_records;
+        const QPointer<PhotoController> guard(this);
+        const auto session = m_generation;
+        // Publish progress through the controller's status and model only.
+        // A host can lose its stderr reader during a successful scan.
+        const bool changed = records != m_records;
         updateGallery(result.value("gallery").toArray(), true);
         m_previewStamps = result.value("previews").toObject();
-        updateEntries(records);
+        if (!updateEntries(records)) return;
         if (!result.value("ok").toBool()) m_status = result.value("error").toString();
         else m_status = tr("%1 photos and videos in this container.").arg(m_entries.size());
-        if (changed) emit contentsChanged();
+        if (changed && !notifyObservers([this] { emit contentsChanged(); })) return;
         startCycle();
-        if (!m_cycle) emit this->changed();
+        if (guard && guard->m_generation == session && !guard->m_cycle) notifyChanged();
     });
 }
 void PhotoController::addFiles(const QList<QUrl> &files) {
     if (busy() || !m_store) return;
     QStringList paths; for (const auto &url : files) if (url.isLocalFile()) paths.append(url.toLocalFile());
-    m_refreshing = true; emit changed();
+    m_refreshing = true;
+    if (!notifyChanged()) return;
     work([paths](PhotoStore &store) { const bool ok = store.addFiles(paths); return QJsonObject{{"ok", ok}, {"error", store.errorString()}}; }, [this](const auto &result) {
         m_refreshing = false;
-        if (!result.value("ok").toBool()) { m_status = result.value("error").toString(); emit changed(); }
+        if (!result.value("ok").toBool()) { m_status = result.value("error").toString(); notifyChanged(); }
         else refresh();
     });
 }
@@ -371,27 +428,37 @@ void PhotoController::sharePhoto(const QString &id) { usePhoto(id, "share"); }
 void PhotoController::duplicatePhoto(const QString &id) { usePhoto(id, "duplicate"); }
 void PhotoController::usePhoto(const QString &id, const QString &action) {
     if (busy() || !m_store) return;
-    m_refreshing = true; emit changed();
+    m_refreshing = true;
+    if (!notifyChanged()) return;
     work([id, action](PhotoStore &store) {
         if (!store.prepare(id)) return QJsonObject{{"ok", false}, {"needsOriginal", true}, {"error", store.errorString()}};
         if (action == "duplicate") { const bool ok = store.duplicate(id); return QJsonObject{{"ok", ok}, {"error", store.errorString()}}; }
         const auto paths = action == "open" ? QStringList{store.originalForViewing(id)} : store.originalsForSharing(id);
         return QJsonObject{{"ok", !paths.isEmpty() && !paths.first().isEmpty()}, {"paths", QJsonArray::fromStringList(paths)}, {"error", store.errorString()}};
     }, [this, id, action](const auto &result) {
+        const QPointer<PhotoController> guard(this);
+        const auto session = m_generation;
         m_refreshing = false;
         if (result.value("ok").toBool()) {
             QStringList paths; for (const auto &path : result.value("paths").toArray()) paths.append(path.toString());
             if (action == "duplicate") { refresh(); return; }
             if (action == "open") QDesktopServices::openUrl(QUrl::fromLocalFile(paths.first()));
-            else if (action == "copy") { iiSocietyContainer::FileActions::copyFiles(paths); m_status = tr("Photo originals copied."); }
+            else if (action == "copy") {
+                iiSocietyContainer::FileActions::copyFiles(paths);
+                if (!guard || guard->m_generation != session) return;
+                m_status = tr("Photo originals copied.");
+            }
             else if (action == "share") {
-                QString error; if (!iiSocietyContainer::FileActions::shareFiles(paths, &error)) m_status = error;
+                QString error;
+                const bool shared = iiSocietyContainer::FileActions::shareFiles(paths, &error);
+                if (!guard || guard->m_generation != session) return;
+                if (!shared) m_status = error;
             }
         } else if (result.value("needsOriginal").toBool() && !m_hosts.isEmpty()) {
-            m_openAfterDownload = id; m_afterDownloadAction = action; downloadPhoto(id);
             m_status = tr("Downloading the selected photo original…");
+            m_openAfterDownload = id; m_afterDownloadAction = action; downloadPhoto(id);
         } else m_status = result.value("error").toString(tr("Connect to the Society host to download this original."));
-        emit changed();
+        if (guard && guard->m_generation == session) notifyChanged();
     });
 }
 void PhotoController::downloadPhoto(const QString &id) {
@@ -402,10 +469,11 @@ void PhotoController::downloadPhoto(const QString &id) {
 }
 void PhotoController::trashPhoto(const QString &id) {
     if (busy() || !m_store) return;
-    m_refreshing = true; emit changed();
+    m_refreshing = true;
+    if (!notifyChanged()) return;
     work([id](PhotoStore &store) { const bool ok = store.trash(id); return QJsonObject{{"ok", ok}, {"error", store.errorString()}}; }, [this](const auto &result) {
         m_refreshing = false;
-        if (!result.value("ok").toBool()) { m_status = result.value("error").toString(); emit changed(); }
+        if (!result.value("ok").toBool()) { m_status = result.value("error").toString(); notifyChanged(); }
         else refresh();
     });
 }
@@ -456,22 +524,42 @@ void PhotoController::remote(QJsonObject command, Completion done) {
 void PhotoController::sendPacket() {
     if (!m_cycle || !m_reply || !m_hosts.contains(m_host)) { finishCycle(); return; }
     if (m_requestAge.elapsed() > 15 * 60 * 1000) { finishCycle(tr("The photo original is still downloading from its cloud library.")); return; }
-    try { m_request = m_send(m_host, m_packet); }
-    catch (...) { finishCycle(tr("Could not send the photo request.")); return; }
+    // The adapter may synchronously revoke this peer or close the owner.
+    // Its arguments and callable remain valid across that transition.
+    const QPointer<PhotoController> owner(this);
+    const auto generation = m_generation, cycle = m_cycleGeneration;
+    const auto current = [&] {
+        return owner && !owner->m_retired && generation == owner->m_generation
+            && cycle == owner->m_cycleGeneration && owner->m_cycle;
+    };
+    const auto host = m_host;
+    const auto packet = m_packet;
+    QString request;
+    try {
+        const auto send = m_send;
+        request = send(host, packet);
+    } catch (...) {
+        if (current()) finishCycle(tr("Could not send the photo request."));
+        return;
+    }
+    if (!current()) return;
+    m_request = std::move(request);
     if (m_request.isEmpty()) finishCycle(tr("Waiting for a connected Society host.")); else m_timeout.start();
 }
 void PhotoController::receive(const QString &id, const QJsonObject &reply) {
-    if (id != m_request || !m_reply) return;
+    if (m_retired || id.isEmpty() || id != m_request || !m_reply) return;
     m_timeout.stop(); m_request.clear();
     if (reply.value("pending").toBool() && reply.value("ok").toBool()) {
         const auto generation = m_generation, cycle = m_cycleGeneration;
         QTimer::singleShot(100, this, [this, generation, cycle] { if (generation == m_generation && cycle == m_cycleGeneration) sendPacket(); }); return;
     }
-    auto done = std::exchange(m_reply, {}); done(reply);
+    completeWork(std::exchange(m_reply, {}), reply);
 }
 void PhotoController::startCycle() {
     if (!m_store || m_cycle || m_hosts.isEmpty()) return;
-    m_cycle = true; m_transferred = false; m_waitingOriginals = 0; m_host = m_hosts.first(); m_cycleRecords = m_records; m_photoIndex = 0; emit changed(); nextPhoto();
+    m_cycle = true; m_transferred = false; m_waitingOriginals = 0; m_host = m_hosts.first(); m_cycleRecords = m_records; m_photoIndex = 0;
+    const auto cycle = m_cycleGeneration;
+    if (notifyChanged() && cycle == m_cycleGeneration) nextPhoto();
 }
 bool PhotoController::accepted(const QJsonObject &reply) {
     if (reply.value("ok").toBool()) return true;
@@ -499,7 +587,9 @@ void PhotoController::nextPhoto() {
 void PhotoController::transfer(bool uploading) {
     m_uploading = uploading; m_resourceIndex = 0; m_transferred = true;
     m_lease = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    m_status = tr("Syncing %1…").arg(m_photo.value("name").toString()); emit changed();
+    m_status = tr("Syncing %1…").arg(m_photo.value("name").toString());
+    const auto cycle = m_cycleGeneration;
+    if (!notifyChanged() || cycle != m_cycleGeneration) return;
     source({{"action", "prepare"}, {"id", m_photo.value("id")}, {"lease", m_lease}}, [this](const auto &reply) { if (accepted(reply)) nextResource(); });
 }
 QJsonObject PhotoController::resourceCommand(const QString &action) const {
@@ -545,8 +635,10 @@ void PhotoController::nextChunk() {
             if (ack.value("offset").toString() != QString::number(next)) { finishCycle("invalid_photo_acknowledgement"); return; }
             m_offset = next;
             const auto bytes = m_photo.value("resources").toArray()[m_resourceIndex].toObject().value("size").toString().toLongLong();
-            emit progress("Photos/transfer/" + m_photo.value("id").toString() + '/' + QString::number(m_resourceIndex), next, bytes);
-            nextChunk();
+            const auto cycle = m_cycleGeneration;
+            if (notifyObservers([&] {
+                emit progress("Photos/transfer/" + m_photo.value("id").toString() + '/' + QString::number(m_resourceIndex), next, bytes);
+            }) && cycle == m_cycleGeneration) nextChunk();
         });
     });
 }
@@ -557,8 +649,14 @@ void PhotoController::finishCycle(const QString &error, bool refreshAfterTransfe
     if (!error.isEmpty()) m_status = error;
     else if (wasRunning) {
         if (m_waitingOriginals) m_status = tr("%1 photo originals are waiting for their source device.").arg(m_waitingOriginals);
-        else if (access() == "denied" || access() == "notDetermined") m_status = tr("Connect your photo library to add received photos and videos to this device.");
-        else m_status = tr("Photos and videos are synchronized with this Society host.");
+        else {
+            const QPointer<PhotoController> owner(this);
+            const auto cycle = m_cycleGeneration, generation = m_generation;
+            const auto permission = access();
+            if (!owner || generation != owner->m_generation || cycle != owner->m_cycleGeneration) return;
+            if (permission == "denied" || permission == "notDetermined") m_status = tr("Connect your photo library to add received photos and videos to this device.");
+            else m_status = tr("Photos and videos are synchronized with this Society host.");
+        }
     }
     if (wasRunning) {
         if (error.isEmpty() && m_transferred && refreshAfterTransfer) {
@@ -566,7 +664,7 @@ void PhotoController::finishCycle(const QString &error, bool refreshAfterTransfe
             // Account for the post-import catalog refresh before publishing
             // idle; otherwise the background owner disconnects in this gap.
             refresh();
-        } else emit changed();
+        } else notifyChanged();
     }
 }
 }

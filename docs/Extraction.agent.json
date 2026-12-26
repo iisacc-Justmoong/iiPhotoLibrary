@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Extraction.md",
-    "sha256": "0c84036fd86795a202513946bda32fa7472212720550d669c82b7f88b5d007e1",
-    "bytes": 4424,
-    "line_count": 66,
+    "sha256": "67377067df0b7565d0abc98f016a1dd2342b64a3d470bb9de64a5bba7c5dae7a",
+    "bytes": 6374,
+    "line_count": 82,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -329,6 +329,126 @@
       "start_line": 63,
       "end_line": 66,
       "raw": "2026-09-24 최종 실행에서 QtTest 34 passed / 0 failed / 0 skipped,\nCTest 2/2 passed를 확인했다. Photos 스위트 76.77초,\n설치·재배치 소비 테스트 6.99초, CTest 전체 84.77초이다.\n배포 확인용 설치본은 `build/install/`이며 호스트 앱이나 기존 SDK 설치본을 교체하지 않는다.\n"
+    },
+    {
+      "id": "b000032",
+      "kind": "blank",
+      "start_line": 67,
+      "end_line": 67,
+      "raw": "\n"
+    },
+    {
+      "id": "b000033",
+      "kind": "heading",
+      "start_line": 68,
+      "end_line": 68,
+      "raw": "## 사진 작업과 세션 수명\n",
+      "level": 2,
+      "title": "사진 작업과 세션 수명"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 69,
+      "end_line": 69,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "list",
+      "start_line": 70,
+      "end_line": 75,
+      "raw": "- 사진 저장소는 직렬 작업자가 처리한다. 수락한 작업, 종료 중 거절한 작업, 대기 중 취소된 작업은 모두 완료 상태에 도달한다. 값이 없는 future나 예외는 작업 실패 응답으로 변환한다. 재조회하는 원격 티켓에도 같은 실패를 전달한다.\n- 권한 요청은 동기 완료, 중복 응답, 호출 중 예외 중 첫 결과만 채택한다. 권한 조회나 취소를 제공하는 외부 라이브러리의 예외가 다른 작업의 종료를 막지 않게 한다.\n- 상태·목록·진행·내용 변경 통지는 개별적으로 처리한다. `PhotoController::callbackFailureCount()`로 콜백 실패 횟수를 확인할 수 있다. 수신자가 컨트롤러를 닫거나 컨테이너를 바꾸면 이전 작업은 후속 알림과 쓰기를 중단한다.\n- 전송 호출은 호스트와 패킷의 사본 및 전송 함수의 수명을 보장한다. 요청 식별자·타이머·오류는 컨트롤러, 세션과 전송 주기가 모두 유효할 때만 반영한다. 빈 식별자나 이전 요청의 응답은 무시한다.\n- `shutdownAsync()`는 새 작업을 차단하고 대기 작업을 취소한다. 이미 실행 중인 제공자 호출이 반환할 때까지 저장소를 유지하며 종료한 소유자에게 결과를 보내지 않는다.\n- `workerAndEventFailuresStayLocal`, `libraryFailureAllowsAnotherConnection`, `notificationsAndTransportCannotRetireTheNextSession`은 각각 후속 작업 성공, 접근 실패 후 재시도, 전송 중 세션 교체와 객체 파괴를 확인한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "사진 저장소는 직렬 작업자가 처리한다. 수락한 작업, 종료 중 거절한 작업, 대기 중 취소된 작업은 모두 완료 상태에 도달한다. 값이 없는 future나 예외는 작업 실패 응답으로 변환한다. 재조회하는 원격 티켓에도 같은 실패를 전달한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "권한 요청은 동기 완료, 중복 응답, 호출 중 예외 중 첫 결과만 채택한다. 권한 조회나 취소를 제공하는 외부 라이브러리의 예외가 다른 작업의 종료를 막지 않게 한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "상태·목록·진행·내용 변경 통지는 개별적으로 처리한다. `PhotoController::callbackFailureCount()`로 콜백 실패 횟수를 확인할 수 있다. 수신자가 컨트롤러를 닫거나 컨테이너를 바꾸면 이전 작업은 후속 알림과 쓰기를 중단한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전송 호출은 호스트와 패킷의 사본 및 전송 함수의 수명을 보장한다. 요청 식별자·타이머·오류는 컨트롤러, 세션과 전송 주기가 모두 유효할 때만 반영한다. 빈 식별자나 이전 요청의 응답은 무시한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`shutdownAsync()`는 새 작업을 차단하고 대기 작업을 취소한다. 이미 실행 중인 제공자 호출이 반환할 때까지 저장소를 유지하며 종료한 소유자에게 결과를 보내지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`workerAndEventFailuresStayLocal`, `libraryFailureAllowsAnotherConnection`, `notificationsAndTransportCannotRetireTheNextSession`은 각각 후속 작업 성공, 접근 실패 후 재시도, 전송 중 세션 교체와 객체 파괴를 확인한다.",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000036",
+      "kind": "blank",
+      "start_line": 76,
+      "end_line": 76,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "thematic_break",
+      "start_line": 77,
+      "end_line": 77,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000038",
+      "kind": "paragraph",
+      "start_line": 78,
+      "end_line": 78,
+      "raw": "수정: Codex (GPT-6) · 2026-12-26 00:36 KST · 사진 작업자의 종료와 세션 교체, 전송 및 통지 예외의 처리 방식을 정리한다.\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "blank",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "\n"
+    },
+    {
+      "id": "b000040",
+      "kind": "heading",
+      "start_line": 80,
+      "end_line": 80,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000041",
+      "kind": "blank",
+      "start_line": 81,
+      "end_line": 81,
+      "raw": "\n"
+    },
+    {
+      "id": "b000042",
+      "kind": "list",
+      "start_line": 82,
+      "end_line": 82,
+      "raw": "- 변경: Codex | 2026-12-26T00:36:40+09:00 | 사진 작업자의 종료와 세션 교체, 전송 및 통지 예외의 처리 방식을 정리한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-26T00:36:40+09:00 | 사진 작업자의 종료와 세션 교체, 전송 및 통지 예외의 처리 방식을 정리한다.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -379,6 +499,22 @@
       "title": "최종 결과",
       "anchor": "최종-결과",
       "start_line": 61
+    },
+    {
+      "block_id": "b000033",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "사진 작업과 세션 수명",
+      "anchor": "사진-작업과-세션-수명",
+      "start_line": 68
+    },
+    {
+      "block_id": "b000040",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 80
     }
   ],
   "indexes": {

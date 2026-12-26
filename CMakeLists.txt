@@ -273,6 +273,14 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         IIPHOTOLIBRARY_TEST_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/resources")
     add_test(NAME iiPhotoLibrary.Photos COMMAND iiPhotoLibraryTests)
     add_test(NAME iiPhotoLibrary.CorePreview COMMAND iiPhotoLibraryTests --core-only)
+    if(UNIX)
+        # The child runs the same simulated library with an absent log reader.
+        add_test(NAME iiPhotoLibrary.ClosedScanDiagnostics
+            COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/closed_scan_diagnostics.py"
+                    "$<TARGET_FILE:iiPhotoLibraryTests>")
+        set_tests_properties(iiPhotoLibrary.ClosedScanDiagnostics PROPERTIES TIMEOUT 90
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QML_DISABLE_DISK_CACHE=1")
+    endif()
     set_tests_properties(iiPhotoLibrary.Photos PROPERTIES TIMEOUT 180
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QML_DISABLE_DISK_CACHE=1")
     if(WIN32)

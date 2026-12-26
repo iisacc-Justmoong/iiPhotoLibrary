@@ -192,6 +192,51 @@ public:
         CTEST_CHECK(f.library->cancelled && !controller.active());
     }
 
+    // Direct observers and a reentrant transport run on the owner thread.
+    // Neither may strand a scan or finish a replacement session.
+    void notificationsAndTransportCannotRetireTheNextSession() {
+        Fixture f;
+        f.library->add("local.jpg", "photo bytes");
+        CTEST_CHECK(f.store->importLibrary());
+        const auto root = f.temporary.path() + "/drive.societycontainer";
+        int sends = 0, notifications = 0;
+        bool snapshot = false;
+        std::unique_ptr<PhotoController> controller;
+        controller = std::make_unique<PhotoController>([&](const QString &host, const QJsonObject &packet) -> QString {
+            ++sends;
+            if (sends == 1) {
+                controller->configure({}, false);
+                snapshot = host == "peer" && packet.value("action") == "available";
+                throw 87;
+            }
+            controller.reset();
+            throw 88;
+        }, nullptr, f.library);
+        connect(controller.get(), &PhotoController::changed, this, [&] {
+            if (++notifications == 1) throw std::runtime_error("status observer");
+        });
+        bool escaped = false;
+        try { controller->configure(root, true, {}, {"peer"}); }
+        catch (...) { escaped = true; }
+        CTEST_CHECK(!escaped);
+        CTEST_WAIT_VERIFY(sends == 1 && !controller->active(), 10000);
+        CTEST_CHECK(snapshot && notifications > 1 && !controller->busy());
+        CTEST_COMPARE(controller->callbackFailureCount(), std::size_t(1));
+        CTEST_CHECK(!controller->status().contains("Could not send"));
+        controller->configure(root, true, {}, {"peer"});
+        CTEST_WAIT_VERIFY(!controller, 10000);
+        CTEST_COMPARE(sends, 2);
+
+        // A synchronous listener can also close the controller before
+        // refresh() gets a chance to submit its I/O.
+        controller = std::make_unique<PhotoController>(PhotoController::Sender{}, nullptr, f.library);
+        controller->configure(root, true);
+        CTEST_WAIT_VERIFY(!controller->busy(), 10000);
+        connect(controller.get(), &PhotoController::changed, this, [&] { controller.reset(); });
+        controller->refresh();
+        CTEST_CHECK(!controller);
+    }
+
     void finalShutdownDoesNotWaitForABlockedPhotoOperation() {
         Fixture f;
         f.library->add("slow.jpg", "fixture original");
@@ -1194,6 +1239,7 @@ int main(int argc, char **argv) {
     photo_test::CTestRunner runner(argc, argv);
     runner.run("workerAndEventFailuresStayLocal", [&] { photo_test::ScopedDeferredDeletes cleanup; test.workerAndEventFailuresStayLocal(); });
     runner.run("libraryFailureAllowsAnotherConnection", [&] { photo_test::ScopedDeferredDeletes cleanup; test.libraryFailureAllowsAnotherConnection(); });
+    runner.run("notificationsAndTransportCannotRetireTheNextSession", [&] { photo_test::ScopedDeferredDeletes cleanup; test.notificationsAndTransportCannotRetireTheNextSession(); });
     runner.run("finalShutdownDoesNotWaitForABlockedPhotoOperation", [&] { photo_test::ScopedDeferredDeletes cleanup; test.finalShutdownDoesNotWaitForABlockedPhotoOperation(); });
     runner.run("fixtureRootIsProjectResources", [&] { photo_test::ScopedDeferredDeletes cleanup; test.fixtureRootIsProjectResources(); });
     runner.run("defaultRefreshIgnoresUnselectedNativePhotosAndPreservesContainerFiles", [&] { photo_test::ScopedDeferredDeletes cleanup; test.defaultRefreshIgnoresUnselectedNativePhotosAndPreservesContainerFiles(); });
