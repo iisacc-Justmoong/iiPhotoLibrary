@@ -1,0 +1,186 @@
+{
+	"abstract" : true,
+	"backtrace" : 18,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_library",
+			"include",
+			"find_package",
+			"__find_dependency_common",
+			"find_dependency",
+			"_qt_internal_find_qt_dependencies",
+			"set_target_properties"
+		],
+		"files" : 
+		[
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6DBus/Qt6DBusTargets.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6DBus/Qt6DBusConfig.cmake",
+			"/opt/homebrew/Cellar/cmake/4.5.2/share/cmake/Modules/CMakeFindDependencyMacro.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6Gui/Qt6GuiDependencies.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6Gui/Qt6GuiConfig.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6/Qt6Config.cmake",
+			"/Volumes/Workspace/SDK/iiPhotoLibrary/build/iiSDKBuilder/host-refresh-20261230/kits/macos-arm64/Release/prefix/iiPhotoLibrary/lib/cmake/iiPhotoLibrary/iiPhotoLibraryConfig.cmake",
+			"CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 8
+			},
+			{
+				"command" : 2,
+				"file" : 8,
+				"line" : 21,
+				"parent" : 0
+			},
+			{
+				"file" : 7,
+				"parent" : 1
+			},
+			{
+				"command" : 4,
+				"file" : 7,
+				"line" : 62,
+				"parent" : 2
+			},
+			{
+				"command" : 3,
+				"file" : 2,
+				"line" : 125,
+				"parent" : 3
+			},
+			{
+				"command" : 2,
+				"file" : 2,
+				"line" : 93,
+				"parent" : 4
+			},
+			{
+				"file" : 6,
+				"parent" : 5
+			},
+			{
+				"command" : 2,
+				"file" : 6,
+				"line" : 196,
+				"parent" : 6
+			},
+			{
+				"file" : 5,
+				"parent" : 7
+			},
+			{
+				"command" : 1,
+				"file" : 5,
+				"line" : 43,
+				"parent" : 8
+			},
+			{
+				"file" : 4,
+				"parent" : 9
+			},
+			{
+				"command" : 5,
+				"file" : 4,
+				"line" : 46,
+				"parent" : 10
+			},
+			{
+				"command" : 4,
+				"file" : 3,
+				"line" : 145,
+				"parent" : 11
+			},
+			{
+				"command" : 3,
+				"file" : 2,
+				"line" : 125,
+				"parent" : 12
+			},
+			{
+				"command" : 2,
+				"file" : 2,
+				"line" : 93,
+				"parent" : 13
+			},
+			{
+				"file" : 1,
+				"parent" : 14
+			},
+			{
+				"command" : 1,
+				"file" : 1,
+				"line" : 55,
+				"parent" : 15
+			},
+			{
+				"file" : 0,
+				"parent" : 16
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 88,
+				"parent" : 17
+			},
+			{
+				"command" : 6,
+				"file" : 0,
+				"line" : 90,
+				"parent" : 17
+			}
+		]
+	},
+	"codemodelVersion" : 
+	{
+		"major" : 2,
+		"minor" : 12
+	},
+	"id" : "Qt6::DBusPrivate::@6890427a1f51a3e7e1df",
+	"imported" : true,
+	"interfaceCompileDependencies" : 
+	[
+		{
+			"backtrace" : 19,
+			"id" : "Qt6::CorePrivate::@6890427a1f51a3e7e1df"
+		},
+		{
+			"backtrace" : 19,
+			"id" : "Qt6::DBus::@6890427a1f51a3e7e1df"
+		}
+	],
+	"interfaceIncludes" : 
+	[
+		{
+			"isSystem" : true,
+			"path" : "/Volumes/Archive/Qt/6.8.3/macos/lib/QtDBus.framework/Versions/A/Headers/6.8.3"
+		},
+		{
+			"isSystem" : true,
+			"path" : "/Volumes/Archive/Qt/6.8.3/macos/lib/QtDBus.framework/Versions/A/Headers/6.8.3/QtDBus"
+		}
+	],
+	"interfaceLinkLibraries" : 
+	[
+		{
+			"backtrace" : 19,
+			"id" : "Qt6::CorePrivate::@6890427a1f51a3e7e1df"
+		},
+		{
+			"backtrace" : 19,
+			"id" : "Qt6::DBus::@6890427a1f51a3e7e1df"
+		}
+	],
+	"local" : true,
+	"name" : "Qt6::DBusPrivate",
+	"paths" : 
+	{
+		"build" : ".",
+		"source" : "."
+	},
+	"sources" : [],
+	"type" : "INTERFACE_LIBRARY"
+}

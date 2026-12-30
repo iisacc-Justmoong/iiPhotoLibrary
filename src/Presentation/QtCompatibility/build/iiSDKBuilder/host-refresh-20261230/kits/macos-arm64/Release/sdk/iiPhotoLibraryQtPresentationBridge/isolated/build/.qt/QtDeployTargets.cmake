@@ -1,0 +1,2 @@
+set(__QT_DEPLOY_TARGET_iiPhotoLibraryQtPresentationBridge_FILE /Volumes/Workspace/SDK/iiPhotoLibrary/src/Presentation/QtCompatibility/build/iiSDKBuilder/host-refresh-20261230/kits/macos-arm64/Release/sdk/iiPhotoLibraryQtPresentationBridge/isolated/build/libiiPhotoLibraryQtPresentationBridge.0.1.1.dylib)
+set(__QT_DEPLOY_TARGET_iiPhotoLibraryQtPresentationBridge_TYPE SHARED_LIBRARY)

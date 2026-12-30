@@ -1,0 +1,7 @@
+[1/3] Building CXX object CMakeFiles/iiPhotoLibraryQtPresentationBridge.dir/Volumes/Workspace/SDK/iiPhotoLibrary/src/Presentation/PhotoPresentationBridge.cpp.o
+[2/3] Linking CXX shared library libiiPhotoLibraryQtPresentationBridge.0.1.1.dylib
+ld: warning: duplicate -rpath '/Volumes/Workspace/SDK/iiFileProvider/build/iiSDKBuilder/host-refresh-20261230/kits/macos-arm64/Release/prefix/iiFileProvider/lib' ignored
+ld: warning: building for macOS-12.0, but linking with dylib '@rpath/libiiPhotoLibrary.dylib' which was built for newer version 14.0
+ld: warning: building for macOS-12.0, but linking with dylib '@rpath/libiiPhotoLibraryPresentation.dylib' which was built for newer version 14.0
+ld: warning: building for macOS-12.0, but linking with dylib '@rpath/libiiPhotoLibraryAlbums.dylib' which was built for newer version 14.0
+[3/3] Creating library symlink libiiPhotoLibraryQtPresentationBridge.0.dylib libiiPhotoLibraryQtPresentationBridge.dylib
