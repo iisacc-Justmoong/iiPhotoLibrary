@@ -1,0 +1,181 @@
+{
+	"abstract" : true,
+	"artifacts" : 
+	[
+		{
+			"path" : "/Volumes/Archive/Qt/6.8.3/macos/bin/qdbusxml2cpp"
+		}
+	],
+	"backtrace" : 23,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_executable",
+			"include",
+			"find_package",
+			"_qt_internal_find_tool_dependencies",
+			"__find_dependency_common",
+			"find_dependency",
+			"_qt_internal_find_qt_dependencies"
+		],
+		"files" : 
+		[
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6DBusTools/Qt6DBusToolsVersionlessTargets.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6DBusTools/Qt6DBusToolsConfig.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6DBus/Qt6DBusDependencies.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6DBus/Qt6DBusConfig.cmake",
+			"/opt/homebrew/Cellar/cmake/4.5.2/share/cmake/Modules/CMakeFindDependencyMacro.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6Gui/Qt6GuiDependencies.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6Gui/Qt6GuiConfig.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6/Qt6Config.cmake",
+			"/Volumes/Workspace/SDK/iiPhotoLibrary/build/iiSDKBuilder/host-memory-20261231/kits/macos-arm64/Release/prefix/iiPhotoLibrary/lib/cmake/iiPhotoLibrary/iiPhotoLibraryConfig.cmake",
+			"CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 10
+			},
+			{
+				"command" : 2,
+				"file" : 10,
+				"line" : 21,
+				"parent" : 0
+			},
+			{
+				"file" : 9,
+				"parent" : 1
+			},
+			{
+				"command" : 5,
+				"file" : 9,
+				"line" : 62,
+				"parent" : 2
+			},
+			{
+				"command" : 4,
+				"file" : 5,
+				"line" : 125,
+				"parent" : 3
+			},
+			{
+				"command" : 2,
+				"file" : 5,
+				"line" : 93,
+				"parent" : 4
+			},
+			{
+				"file" : 8,
+				"parent" : 5
+			},
+			{
+				"command" : 2,
+				"file" : 8,
+				"line" : 196,
+				"parent" : 6
+			},
+			{
+				"file" : 7,
+				"parent" : 7
+			},
+			{
+				"command" : 1,
+				"file" : 7,
+				"line" : 43,
+				"parent" : 8
+			},
+			{
+				"file" : 6,
+				"parent" : 9
+			},
+			{
+				"command" : 6,
+				"file" : 6,
+				"line" : 46,
+				"parent" : 10
+			},
+			{
+				"command" : 5,
+				"file" : 2,
+				"line" : 145,
+				"parent" : 11
+			},
+			{
+				"command" : 4,
+				"file" : 5,
+				"line" : 125,
+				"parent" : 12
+			},
+			{
+				"command" : 2,
+				"file" : 5,
+				"line" : 93,
+				"parent" : 13
+			},
+			{
+				"file" : 4,
+				"parent" : 14
+			},
+			{
+				"command" : 1,
+				"file" : 4,
+				"line" : 43,
+				"parent" : 15
+			},
+			{
+				"file" : 3,
+				"parent" : 16
+			},
+			{
+				"command" : 3,
+				"file" : 3,
+				"line" : 39,
+				"parent" : 17
+			},
+			{
+				"command" : 2,
+				"file" : 2,
+				"line" : 100,
+				"parent" : 18
+			},
+			{
+				"file" : 1,
+				"parent" : 19
+			},
+			{
+				"command" : 1,
+				"file" : 1,
+				"line" : 49,
+				"parent" : 20
+			},
+			{
+				"file" : 0,
+				"parent" : 21
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 6,
+				"parent" : 22
+			}
+		]
+	},
+	"codemodelVersion" : 
+	{
+		"major" : 2,
+		"minor" : 12
+	},
+	"id" : "Qt::qdbusxml2cpp::@6890427a1f51a3e7e1df",
+	"imported" : true,
+	"name" : "Qt::qdbusxml2cpp",
+	"nameOnDisk" : "qdbusxml2cpp",
+	"paths" : 
+	{
+		"build" : ".",
+		"source" : "."
+	},
+	"sources" : [],
+	"type" : "EXECUTABLE"
+}

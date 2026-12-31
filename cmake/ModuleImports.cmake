@@ -3,10 +3,9 @@
 function(_iisdk_iiphotolibrary_module_imports)
     set(_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../src/ModuleImports")
     set(_entries
-        "iiPhotoLibrary|IISDK_IMPORT_IIPHOTOLIBRARY_QT"
+        "iiPhotoLibrary|IISDK_IMPORT_IIPHOTOLIBRARY_LIBRARY"
         "iiPhotoLibraryAlbums|IISDK_IMPORT_IIPHOTOLIBRARY_ALBUMS"
-        "iiPhotoLibraryPresentation|IISDK_IMPORT_IIPHOTOLIBRARY_PRESENTATION"
-        "iiPhotoLibraryPresentationBridge|IISDK_IMPORT_IIPHOTOLIBRARY_BRIDGE")
+        "iiPhotoLibraryPresentation|IISDK_IMPORT_IIPHOTOLIBRARY_PRESENTATION")
     set(_includedir "${CMAKE_INSTALL_INCLUDEDIR}")
     if(NOT _includedir)
         set(_includedir include)

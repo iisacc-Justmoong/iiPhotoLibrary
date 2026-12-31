@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/Volumes/Workspace/SDK/iiPhotoLibrary/src/Presentation/QtCompatibility/build/iiSDKBuilder/host-memory-20261231/kits/macos-arm64/Release/sdk/iiPhotoLibraryQtPresentationBridge/isolated/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

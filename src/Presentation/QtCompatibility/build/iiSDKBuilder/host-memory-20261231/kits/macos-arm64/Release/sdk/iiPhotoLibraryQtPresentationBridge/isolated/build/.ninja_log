@@ -1,0 +1,5 @@
+# ninja log v7
+1	2181	1798684722126481817	CMakeFiles/iiPhotoLibraryQtPresentationBridge.dir/Volumes/Workspace/SDK/iiPhotoLibrary/src/Presentation/PhotoPresentationBridge.cpp.o	80028018c8cc1e6
+2183	2305	1798684724308376855	libiiPhotoLibraryQtPresentationBridge.0.1.1.dylib	c0bf547d873f067e
+2305	2318	1798684724430485543	libiiPhotoLibraryQtPresentationBridge.0.dylib	d54f08b262f3b209
+2305	2318	1798684724430485543	libiiPhotoLibraryQtPresentationBridge.dylib	d54f08b262f3b209

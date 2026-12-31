@@ -1,0 +1,48 @@
+-- The CXX compiler identification is AppleClang 21.0.0.21000503
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found OpenGL: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework
+-- Found WrapOpenGL: TRUE
+-- Found SQLite3: /Volumes/Workspace/SDK/iiFileProvider/build/iiSDKBuilder/host-memory-20261231/kits/macos-arm64/Release/prefix/iiFileProvider/lib/libiiFileProviderSQLite3.dylib (found version "3.55.0")
+-- Found SQLite3: /Volumes/Workspace/SDK/iiFileProvider/build/iiSDKBuilder/host-memory-20261231/kits/macos-arm64/Release/prefix/iiFileProvider/lib/libiiFileProviderSQLite3.dylib (found suitable version "3.55.0", minimum required is "3.26")
+-- Configuring done (4.0s)
+-- Generating done (0.0s)
+CMake Warning (unused-cli):
+  Manually-specified variables were not used by the project:
+
+    IISDKCORE_BUILD_EXAMPLES
+    LVUI_DIR
+    iiAccountManagerPresentation_DIR
+    iiAccountManager_DIR
+    iiBrushTools_DIR
+    iiColorManager_DIR
+    iiFileProviderCompatibility_DIR
+    iiFileProviderCoreIO_DIR
+    iiFileProviderSQLite3_DIR
+    iiFileProviderSwift_DIR
+    iiGUIPainter_DIR
+    iiGUI_DIR
+    iiImageCodec_DIR
+    iiLocalDiffusion_DIR
+    iiNetwork_DIR
+    iiPaintEngine_DIR
+    iiPhotoLibraryPresentationBridge_DIR
+    iiSharedCanvasNative_DIR
+    iiSharedCanvas_DIR
+    iiSocietyHelperMemory_DIR
+    iiSocietyHelperNative_DIR
+    iiSocietyHelper_DIR
+    iiVisualCodec_DIR
+    iiWebServer_DIR
+
+
+-- Build files have been written to: /Volumes/Workspace/SDK/iiPhotoLibrary/src/Presentation/QtCompatibility/build/iiSDKBuilder/host-memory-20261231/kits/macos-arm64/Release/sdk/iiPhotoLibraryQtPresentationBridge/isolated/build

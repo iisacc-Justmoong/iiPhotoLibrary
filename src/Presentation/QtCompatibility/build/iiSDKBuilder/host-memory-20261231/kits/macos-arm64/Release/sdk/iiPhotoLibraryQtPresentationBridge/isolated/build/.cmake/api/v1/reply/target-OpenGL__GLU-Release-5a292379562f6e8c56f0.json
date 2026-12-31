@@ -1,0 +1,174 @@
+{
+	"abstract" : true,
+	"backtrace" : 18,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_library",
+			"find_package",
+			"__find_dependency_common",
+			"find_dependency",
+			"_qt_internal_find_third_party_dependencies",
+			"include",
+			"set_target_properties"
+		],
+		"files" : 
+		[
+			"/opt/homebrew/Cellar/cmake/4.5.2/share/cmake/Modules/FindOpenGL.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6/FindWrapOpenGL.cmake",
+			"/opt/homebrew/Cellar/cmake/4.5.2/share/cmake/Modules/CMakeFindDependencyMacro.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6Gui/Qt6GuiDependencies.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6Gui/Qt6GuiConfig.cmake",
+			"/Volumes/Archive/Qt/6.8.3/macos/lib/cmake/Qt6/Qt6Config.cmake",
+			"/Volumes/Workspace/SDK/iiPhotoLibrary/build/iiSDKBuilder/host-memory-20261231/kits/macos-arm64/Release/prefix/iiPhotoLibrary/lib/cmake/iiPhotoLibrary/iiPhotoLibraryConfig.cmake",
+			"CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 8
+			},
+			{
+				"command" : 1,
+				"file" : 8,
+				"line" : 21,
+				"parent" : 0
+			},
+			{
+				"file" : 7,
+				"parent" : 1
+			},
+			{
+				"command" : 3,
+				"file" : 7,
+				"line" : 62,
+				"parent" : 2
+			},
+			{
+				"command" : 2,
+				"file" : 2,
+				"line" : 125,
+				"parent" : 3
+			},
+			{
+				"command" : 1,
+				"file" : 2,
+				"line" : 93,
+				"parent" : 4
+			},
+			{
+				"file" : 6,
+				"parent" : 5
+			},
+			{
+				"command" : 1,
+				"file" : 6,
+				"line" : 196,
+				"parent" : 6
+			},
+			{
+				"file" : 5,
+				"parent" : 7
+			},
+			{
+				"command" : 5,
+				"file" : 5,
+				"line" : 43,
+				"parent" : 8
+			},
+			{
+				"file" : 4,
+				"parent" : 9
+			},
+			{
+				"command" : 4,
+				"file" : 4,
+				"line" : 35,
+				"parent" : 10
+			},
+			{
+				"command" : 3,
+				"file" : 3,
+				"line" : 36,
+				"parent" : 11
+			},
+			{
+				"command" : 2,
+				"file" : 2,
+				"line" : 125,
+				"parent" : 12
+			},
+			{
+				"command" : 1,
+				"file" : 2,
+				"line" : 93,
+				"parent" : 13
+			},
+			{
+				"file" : 1,
+				"parent" : 14
+			},
+			{
+				"command" : 1,
+				"file" : 1,
+				"line" : 13,
+				"parent" : 15
+			},
+			{
+				"file" : 0,
+				"parent" : 16
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 865,
+				"parent" : 17
+			},
+			{
+				"command" : 6,
+				"file" : 0,
+				"line" : 873,
+				"parent" : 17
+			}
+		]
+	},
+	"codemodelVersion" : 
+	{
+		"major" : 2,
+		"minor" : 12
+	},
+	"id" : "OpenGL::GLU::@6890427a1f51a3e7e1df",
+	"imported" : true,
+	"interfaceCompileDependencies" : 
+	[
+		{
+			"backtrace" : 19,
+			"id" : "OpenGL::GL::@6890427a1f51a3e7e1df"
+		}
+	],
+	"interfaceIncludes" : 
+	[
+		{
+			"isSystem" : true,
+			"path" : "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework"
+		}
+	],
+	"interfaceLinkLibraries" : 
+	[
+		{
+			"backtrace" : 19,
+			"id" : "OpenGL::GL::@6890427a1f51a3e7e1df"
+		}
+	],
+	"local" : true,
+	"name" : "OpenGL::GLU",
+	"paths" : 
+	{
+		"build" : ".",
+		"source" : "."
+	},
+	"sources" : [],
+	"type" : "UNKNOWN_LIBRARY"
+}

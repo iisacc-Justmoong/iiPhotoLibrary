@@ -14,21 +14,21 @@ class Library final : public PhotoLibrary {
     int scans = 0;
     bool wasCancelled = false;
     std::function<void()> onScan;
-    QString error;
+    std::string error;
     Snapshot contents;
-    QString name() const override { return "fixture"; }
+    std::string name() const override { return "fixture"; }
     Access access() const override { return permission; }
     void authorize(std::function<void()> done) override { done(); }
     void cancel() override { wasCancelled = true; }
-    Snapshot scan(QString *message) override {
+    Snapshot scan(std::string *message) override {
         ++scans; permission = after; *message = error;
         if (onScan) onScan();
         return contents;
     }
-    bool preview(const QString &, const QString &, QString *) override { return false; }
-    bool exportResource(const QString &, const QString &, const QString &, QString *) override { return false; }
-    QString import(const QJsonObject &, const QStringList &, QString *) override { return {}; }
-    bool trash(const QString &, QString *) override { return false; }
+    bool preview(const std::string &, const std::string &, std::string *) override { return false; }
+    bool exportResource(const std::string &, const std::string &, const std::string &, std::string *) override { return false; }
+    std::string import(const ii::json::Object &, const std::vector<std::string> &, std::string *) override { return {}; }
+    bool trash(const std::string &, std::string *) override { return false; }
 };
 }
 int main() {
@@ -37,7 +37,7 @@ int main() {
         Asset asset; asset.identifier = "native-id"; asset.cloudIdentifier = "cloud-id";
         asset.name = "native.jpg"; asset.media = "photo"; asset.stamp = "stamp"; asset.favorite = true;
         asset.screenshot = true; asset.imported = true; asset.hidden = true;
-        asset.created = QDateTime::fromString("2026-10-02T00:00:00Z", Qt::ISODate);
+        asset.created = "2026-10-02T00:00:00.000Z";
         asset.resources.push_back({"private-token", "original.jpg", "photo"});
         library->contents = {{asset}, true, "native-revision"};
         auto source = photoLibraryAlbumSource(library, "icloud");
@@ -73,7 +73,7 @@ int main() {
         manager.setFavorite(photo.id, false);
         CHECK(manager.smartAlbum(SmartAlbumKind::Favorite)->snapshot().contents.photos.empty() && !manager.isFavorite(photo.id));
         auto tagged = asset; tagged.imported = false;
-        tagged.resources[0].name = importedResourceName(QString(64, 'a'), 0, "original.jpg");
+        tagged.resources[0].name = importedResourceName(std::string(64, 'a'), 0, "original.jpg");
         library->contents = {{tagged}, true, "tagged"};
         CHECK(source->read({}).photos[0].traits.imported);
         library->contents = {{asset}, true, "native-revision"};

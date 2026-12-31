@@ -1,0 +1,123 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"install"
+		],
+		"files" : 
+		[
+			"CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 58,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 61,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 63,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 68,
+				"parent" : 0
+			}
+		]
+	},
+	"codemodelVersion" : 
+	{
+		"major" : 2,
+		"minor" : 12
+	},
+	"installers" : 
+	[
+		{
+			"backtrace" : 1,
+			"component" : "Unspecified",
+			"destination" : "lib",
+			"paths" : 
+			[
+				"libiiPhotoLibraryQtPresentationBridge.0.1.1.dylib",
+				"libiiPhotoLibraryQtPresentationBridge.0.dylib"
+			],
+			"targetId" : "iiPhotoLibraryQtPresentationBridge::@6890427a1f51a3e7e1df",
+			"targetIndex" : 0,
+			"targetInstallNamelink" : "skip",
+			"type" : "target"
+		},
+		{
+			"backtrace" : 1,
+			"component" : "Unspecified",
+			"destination" : "lib",
+			"paths" : 
+			[
+				"libiiPhotoLibraryQtPresentationBridge.dylib"
+			],
+			"targetId" : "iiPhotoLibraryQtPresentationBridge::@6890427a1f51a3e7e1df",
+			"targetIndex" : 0,
+			"targetInstallNamelink" : "only",
+			"type" : "target"
+		},
+		{
+			"backtrace" : 2,
+			"component" : "Unspecified",
+			"destination" : "include/iiPhotoLibrary",
+			"paths" : 
+			[
+				"../PhotoPresentationBridge.h",
+				"../PresentationBridgeExport.h"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 3,
+			"component" : "Unspecified",
+			"destination" : "lib/cmake/iiPhotoLibraryQtPresentationBridge",
+			"exportName" : "iiPhotoLibraryQtPresentationBridgeTargets",
+			"exportTargets" : 
+			[
+				{
+					"id" : "iiPhotoLibraryQtPresentationBridge::@6890427a1f51a3e7e1df",
+					"index" : 0
+				}
+			],
+			"paths" : 
+			[
+				"CMakeFiles/Export/377d500090a43c1930af55a2f1ff043d/iiPhotoLibraryQtPresentationBridgeTargets.cmake"
+			],
+			"type" : "export"
+		},
+		{
+			"backtrace" : 4,
+			"component" : "Unspecified",
+			"destination" : "lib/cmake/iiPhotoLibraryQtPresentationBridge",
+			"paths" : 
+			[
+				"build/iiSDKBuilder/host-memory-20261231/kits/macos-arm64/Release/sdk/iiPhotoLibraryQtPresentationBridge/isolated/build/iiPhotoLibraryQtPresentationBridgeConfig.cmake",
+				"build/iiSDKBuilder/host-memory-20261231/kits/macos-arm64/Release/sdk/iiPhotoLibraryQtPresentationBridge/isolated/build/iiPhotoLibraryQtPresentationBridgeConfigVersion.cmake"
+			],
+			"type" : "file"
+		}
+	],
+	"paths" : 
+	{
+		"build" : ".",
+		"source" : "."
+	}
+}

@@ -4,4 +4,4 @@
 #include "PhotoLibraryAlbumSource.h"
 #include "PhotoLibrary.h"
 #include "PhotoStore.h"
-#include "PhotoController.h"
+#include "AndroidPhotoHost.h"

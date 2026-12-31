@@ -25,31 +25,18 @@ if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS" AND BUILD_SHARED_LIBS)
     set_property(TARGET iiPhotoLibraryPresentation PROPERTY BUILD_WITH_INSTALL_RPATH TRUE)
 endif()
 
-set(_presentation_package "${CMAKE_INSTALL_LIBDIR}/cmake/iiPhotoLibraryPresentation")
 install(TARGETS iiPhotoLibraryPresentation EXPORT iiPhotoLibraryPresentationTargets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} FRAMEWORK DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES PhotoViewModel.h PhotoPresentationC.h PresentationExport.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iiPhotoLibrary)
-# This component is installable on its own. Its exported target advertises the
-# module import directory, so that directory and header must accompany it even
-# when the root install script is not run.
-install(FILES "${PROJECT_SOURCE_DIR}/src/ModuleImports/iiPhotoLibrary"
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iisdk)
 if(BUILD_SHARED_LIBS AND NOT EMSCRIPTEN)
     install(FILES "${PROJECT_SOURCE_DIR}/src/python/iiphotolibrary_presentation.py"
-        DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibraryPresentation/python)
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibrary/python)
 endif()
 install(FILES "${PROJECT_SOURCE_DIR}/src/Views/PhotosView.lvui"
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibraryPresentation/views)
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibrary/views)
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/resources/photo-view/strings/"
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibraryPresentation/strings)
-install(EXPORT iiPhotoLibraryPresentationTargets NAMESPACE iiPhotoLibrary:: DESTINATION "${_presentation_package}")
-configure_package_config_file("${PROJECT_SOURCE_DIR}/cmake/iiPhotoLibraryPresentationConfig.cmake.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/iiPhotoLibraryPresentationConfig.cmake" INSTALL_DESTINATION "${_presentation_package}")
-write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/iiPhotoLibraryPresentationConfigVersion.cmake"
-    VERSION "${PROJECT_VERSION}" COMPATIBILITY SameMajorVersion)
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/iiPhotoLibraryPresentationConfig.cmake"
-    "${CMAKE_CURRENT_BINARY_DIR}/iiPhotoLibraryPresentationConfigVersion.cmake" DESTINATION "${_presentation_package}")
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/iiPhotoLibrary/strings)
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
     add_executable(iiPhotoLibraryPresentationTests "${PROJECT_SOURCE_DIR}/tests/photo_presentation.cpp")
@@ -65,7 +52,7 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         set_tests_properties(iiPhotoLibrary.PresentationPython PROPERTIES TIMEOUT 30
             ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")
         add_test(NAME iiPhotoLibrary.PresentationPythonInstalled COMMAND "${CMAKE_COMMAND}"
-            "-DSOURCE_ROOT=${PROJECT_SOURCE_DIR}" "-DPRESENTATION_BUILD=${CMAKE_CURRENT_BINARY_DIR}"
+            "-DSOURCE_ROOT=${PROJECT_SOURCE_DIR}" "-DPRESENTATION_BUILD=${PROJECT_BINARY_DIR}"
             "-DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}/python-installed-consumer" "-DPYTHON=${Python3_EXECUTABLE}"
             "-DCORE_DIR=$<TARGET_FILE_DIR:iiSDKCore::iiSDKCore>" "-DCORE_PACKAGE_DIR=${iiSDKCore_DIR}"
             "-DGENERATOR=${CMAKE_GENERATOR}" "-DBUILD_CONFIG=$<CONFIG>"

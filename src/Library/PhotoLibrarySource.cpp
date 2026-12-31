@@ -18,30 +18,30 @@ class LibrarySource final : public AlbumSource {
         if (before == Access::Denied) throw AlbumError(AlbumErrorCode::PermissionDenied, "photo library access denied");
         std::stop_callback cancelNative(stop, [library = library_] { library->cancel(); });
         if (stop.stop_requested()) throw AlbumError(AlbumErrorCode::Cancelled, "photo album refresh cancelled");
-        QString error;
+        std::string error;
         const auto native = library_->scan(&error);
         if (stop.stop_requested()) throw AlbumError(AlbumErrorCode::Cancelled, "photo album refresh cancelled");
         const auto after = library_->access();
         if (after == Access::Unsupported) throw AlbumError(AlbumErrorCode::Unsupported, "native photo library became unavailable");
         if (after == Access::Denied || after == Access::NotDetermined)
             throw AlbumError(AlbumErrorCode::PermissionDenied, "photo library access was revoked");
-        if (!error.isEmpty()) throw AlbumError(AlbumErrorCode::Transport, "native photo album scan failed");
+        if (!error.empty()) throw AlbumError(AlbumErrorCode::Transport, "native photo album scan failed");
         AlbumSnapshot result;
         result.complete = native.complete && before == Access::Full && after == Access::Full;
-        result.revision = native.revision.toStdString();
+        result.revision = native.revision;
         result.photos.reserve(static_cast<std::size_t>(native.assets.size()));
         for (const auto &asset : native.assets) {
             if (stop.stop_requested()) throw AlbumError(AlbumErrorCode::Cancelled, "photo album refresh cancelled");
             AlbumPhoto photo;
-            photo.sourcePhotoId = asset.identifier.toStdString();
-            photo.name = asset.name.toStdString(); photo.mediaType = asset.media.toStdString();
-            photo.created = asset.created.toString(Qt::ISODateWithMs).toStdString(); photo.favorite = asset.favorite;
+            photo.sourcePhotoId = asset.identifier;
+            photo.name = asset.name; photo.mediaType = asset.media;
+            photo.created = asset.created; photo.favorite = asset.favorite;
             photo.traits.screenshot = asset.screenshot; photo.traits.imported = asset.imported; photo.traits.hidden = asset.hidden;
             photo.traits.deleted = asset.deleted;
             for (const auto &resource : asset.resources)
-                if (!importedPhotoId(resource.name).isEmpty()) photo.traits.imported = true;
-            photo.properties["native.stamp"] = asset.stamp.toStdString();
-            if (!asset.cloudIdentifier.isEmpty()) photo.properties["native.cloudIdentifier"] = asset.cloudIdentifier.toStdString();
+                if (!importedPhotoId(resource.name).empty()) photo.traits.imported = true;
+            photo.properties["native.stamp"] = asset.stamp;
+            if (!asset.cloudIdentifier.empty()) photo.properties["native.cloudIdentifier"] = asset.cloudIdentifier;
             // Native resource tokens stay inside PhotoLibrary; album references
             // resolve preview/original operations by sourcePhotoId when needed.
             result.photos.push_back(std::move(photo));
